@@ -1,0 +1,4 @@
+Heebo, Assistant and Frank Ruhl Libre are free fonts published on Google Fonts
+under the SIL Open Font License, Version 1.1.
+They may be used, embedded in documents and redistributed with this kit.
+Full license text: https://openfontlicense.org/open-font-license-official-text/
