@@ -1,0 +1,49 @@
+// התמונות שמופיעות אחרי כל תשובה.
+//
+// איך זה עובד: לכל חידה יש תמונה. אם יש צילום אמיתי, מציגים אותו. אם אין, מציגים איור זמני.
+//
+// להחליף איור זמני בצילום אמיתי (שינוי בקובץ אחד):
+//   1. שומרים את הצילום בתיקייה  assets/photos  בשם של מזהה החידה, למשל  assets/photos/q25.jpg
+//   2. זהו. האתר מחפש לבד קובץ בשם הזה, ואם הוא קיים מציג אותו במקום האיור.
+//   3. אם צריך כיתוב קטן בפינה (למשל קרדיט צילום), מוסיפים שורה אחת ל-PHOTO_NOTES למטה.
+//      קרדיט צילום רק לצילום שנבחר: "צילום: חיים דיקמן". בלי כיתוב, לא מופיע כלום בפינה.
+//
+// איורי הביניים נמצאים ב-assets/cards. בגלל שהם זמניים, הכיתוב מתחתם הוא "איור".
+
+// מזהה חידה -> שם קובץ האיור (assets/cards/<שם>.svg)
+window.CARD_OF = {
+  q01: 'cheetah', q02: 'blue_whale', q05: 'elephant', q07: 'koala', q08: 'platypus', q09: 'camel',
+  q10: 'bat', q11: 'ant', q12: 'dolphin', q13: 'bee', q14: 'chameleon', q15: 'sloth', q16: 'owl',
+  q17: 'salmon', q19: 'ibex', q20: 'oryx', q21: 'lion', q22: 'penguin', q23: 'giraffe', q25: 'hippo',
+  q26: 'rhino', q27: 'elephant', q28: 'giraffe', q29: 'cheetah', q30: 'whale_shark', q31: 'sea_turtle',
+  q33: 'sea_otter', q34: 'axolotl',
+  n02: 'koala', n03: 'flamingo', n04: 'ostrich', n05: 'falcon', n06: 'frigatebird', n07: 'crow',
+  n08: 'hoopoe', n09: 'snake', n10: 'snake', n11: 'tortoise', n12: 'crocodile', n14: 'corn_snake',
+  n15: 'hamster', n16: 'hamster_white', n17: 'hamster', n18: 'shark', n19: 'sperm_whale',
+  n20: 'humpback', n23: 'bee', n24: 'termites', n25: 'frog', n27: 'hedgehog', n28: 'rhino',
+  n29: 'okapi', n30: 'leopard', n32: 'wildebeest', n33: 'asian_elephant', n34: 'camel', n35: 'hippo',
+  n36: 'cow', n37: 'giraffe', n38: 'gazelle', n39: 'ant', n40: 'ibex', n41: 'elephant', n42: 'panda'
+};
+
+// שם החיה בעברית, לכיתוב ולתיאור לקורא מסך
+window.CARD_NAME = {
+  cheetah: 'ברדלס', blue_whale: 'לוויתן כחול', elephant: 'פיל אפריקני', asian_elephant: 'פיל אסייתי',
+  koala: 'קואלה', platypus: 'ברווזן', camel: 'גמל', bat: 'עטלף', ant: 'נמלה', dolphin: 'דולפין',
+  bee: 'דבורה', chameleon: 'זיקית', sloth: 'עצלן', owl: 'ינשוף', salmon: 'סלמון', ibex: 'יעל',
+  oryx: 'ראם', lion: 'אריה', penguin: 'פינגווין', giraffe: 'ג׳ירפה', hippo: 'היפופוטם', rhino: 'קרנף',
+  whale_shark: 'כריש לווייתני', sea_turtle: 'צב ים', sea_otter: 'לוטרת ים', axolotl: 'אקסולוטל',
+  flamingo: 'פלמינגו', ostrich: 'יען', falcon: 'בז נודד', frigatebird: 'פריגטה', crow: 'עורב קלדוני',
+  hoopoe: 'דוכיפת', snake: 'נחש', corn_snake: 'כרכן התירס', tortoise: 'צב יבשה', crocodile: 'תנין',
+  hamster: 'אוגר', hamster_white: 'אוגר לבן', shark: 'כריש', sperm_whale: 'לוויתן זרע',
+  humpback: 'לוויתן גיבן', termites: 'טרמיטים', frog: 'צפרדע', hedgehog: 'קיפוד', okapi: 'אוקפי',
+  leopard: 'נמר', wildebeest: 'גנו', cow: 'פרה', gazelle: 'צבי', panda: 'פנדה ענקית'
+};
+
+// צילומים אמיתיים שיש להם כיתוב או תיאור מיוחד. אין חובה לרשום כאן צילום.
+// cap = כיתוב קטן בפינה. alt = תיאור לקורא מסך.
+// בתמונת בינה מלאכותית כותבים "הדמיה".
+window.PHOTO_NOTES = {
+  q05: {cap: 'הדמיה', alt: 'הדמיה: פילה וגור פיל לצידה'},
+  n09: {cap: 'הדמיה', alt: 'הדמיה: נחש מוציא את לשונו המפוצלת'},
+  n25: {cap: 'הדמיה', alt: 'הדמיה: צפרדע ירוקה על אבן ליד מים'}
+};

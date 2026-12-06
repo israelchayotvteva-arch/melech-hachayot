@@ -1,5 +1,5 @@
 window.SCENES = (() => {
-  const frame = (defs, body) => `<svg viewBox="0 0 400 360" role="img">${defs}${body}</svg>`;
+  const frame = (defs, body) => `<svg viewBox="0 0 400 360" role="img" aria-label="איור מונפש של הפתרון">${defs}${body}</svg>`;
 
   let tiles = '';
   for (let i = 0; i < 22; i++) {
