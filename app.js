@@ -8,7 +8,7 @@ const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>
 
 // A wrong setting shows a clear message on the screen instead of quietly using something else.
 // A setting that was added later and is missing from an older config.js falls back to this value, so an old file never breaks the site.
-const DEFAULTS = {didYouKnow: true, didYouKnowEvery: 4, celebrateCorrect: true, showPendingPictures: false, showPlaceholderPictures: true, lookForPhotos: true, certificatePhoto: true, pictureAnswers: true, aiPictures: true};
+const DEFAULTS = {didYouKnow: true, didYouKnowEvery: 4, celebrateCorrect: true, showPendingPictures: false, showPlaceholderPictures: true, lookForPhotos: true, certificatePhoto: true, pictureAnswers: true, aiPictures: true, interludes: true, interludeEvery: 4, certificateImageShare: true, promoFooter: true};
 if (C) for (const k in DEFAULTS) if (C[k] === undefined) C[k] = DEFAULTS[k];
 function configProblem(){
   if (!C) return 'משהו לא נטען. נסו לרענן את הדף.';
@@ -19,9 +19,10 @@ function configProblem(){
   if (typeof C.autoNextSeconds !== 'number' || C.autoNextSeconds < 0) return 'בהגדרה autoNextSeconds צריך מספר, 0 או יותר';
   if (C.showAfterAnswer !== 'short' && C.showAfterAnswer !== 'all') return 'בהגדרה showAfterAnswer מותר רק short או all';
   if (!Number.isInteger(C.didYouKnowEvery) || C.didYouKnowEvery < 2 || C.didYouKnowEvery > 20) return 'בהגדרה didYouKnowEvery צריך מספר שלם בין 2 ל-20';
+  if (!Number.isInteger(C.interludeEvery) || C.interludeEvery < 3 || C.interludeEvery > 20) return 'בהגדרה interludeEvery צריך מספר שלם בין 3 ל-20';
   for (const k of ['didYouKnow','shuffleAnswers','animations','showPictures','showGates','showPromoCards','showCertificate','showBookletGift',
                    'showLandingShare','showContactButton','shareIncludeSiteLink','askParentsLine','showYoutubeLine','holdBackWhatsappQuiz',
-                   'celebrateCorrect','showPendingPictures','showPlaceholderPictures','lookForPhotos','certificatePhoto','pictureAnswers','aiPictures'])
+                   'celebrateCorrect','showPendingPictures','showPlaceholderPictures','lookForPhotos','certificatePhoto','pictureAnswers','aiPictures','interludes','certificateImageShare','promoFooter'])
     if (typeof C[k] !== 'boolean') return 'בהגדרה ' + k + ' מותר רק true או false';
   return '';
 }
@@ -41,6 +42,9 @@ const OUT = 'target="_blank" rel="noopener noreferrer"';
 const MSG = {
   business: 'שלום, אשמח לפרטים על חוגים, מופעים והרצאות עם חיות.',
   africa: 'שלום, אשמח לפרטים על הטיולים לאפריקה.',
+  clubs: 'שלום, אשמח לפרטים על חוגי חיות.',
+  lectures: 'שלום, אשמח לפרטים על הרצאות על בעלי חיים.',
+  shows: 'שלום, אשמח לפרטים על הפעלות ומופעים עם חיות.',
   giftPlayed: 'שלום, שיחקתי בחידון ' + C.title + '. אשמח לקבל את חוברת החנוכה במתנה.',
   gift: 'שלום, אשמח לקבל את חוברת החנוכה במתנה.',
   consent: ' אני מבוגר, ואשמח לקבל גם עדכונים.'
@@ -104,6 +108,9 @@ function vcardHref(){
 const keepHtml = () => `<p class="keep">שמרו את המספר: ישראל חיות וטבע<span class="tel">${phoneHtml()}</span></p>
   ${C.showContactButton ? `<a class="plain" id="addcontact" download="israel-chayot-vateva.vcf" href="${esc(vcardHref())}">הוספה לאנשי הקשר</a>` : ''}`;
 
+// A light line at the bottom: the four fields and the phone. Never a button, so it is not pushy. promoFooter:false hides it everywhere.
+const promoHtml = () => C.promoFooter ? `<p class="promoline">חוגים · הרצאות · הפעלות · טיולים<span class="tel">${phoneHtml()}</span></p>` : '';
+
 function applyTexts(){
   for (const k of ['title','subtitle','hook']) $$(`[data-text="${k}"]`).forEach(el => el.textContent = C[k]);
   $$('[data-phone]').forEach(el => el.textContent = C.phone);
@@ -120,6 +127,8 @@ function landing(){
     wireShare(() => 'חידון ' + C.title + ': ' + C.subtitle + ' על עולם החיות. כמה תדעו?' + shareTail(C.askParentsLine));
   }
   keep.innerHTML = keepHtml();
+  const pl = $('#promoline');
+  if (pl) { pl.innerHTML = C.promoFooter ? 'חוגים · הרצאות · הפעלות · טיולים<span class="tel">' + phoneHtml() + '</span>' : ''; pl.hidden = !C.promoFooter; }
 }
 
 applyTexts();
@@ -225,12 +234,13 @@ function showStart(){
     <p>${C.questionsPerGame} חידות על בעלי חיים, ובכל משחק תמהיל אחר.<br>אחרי כל תשובה נפתח הסבר.</p>
     <button type="button" class="go" id="begin">מתחילים</button>
     <a class="homelink" href="index.html">לדף הבית</a>
+    ${promoHtml()}
   </section>`);
   $('#begin').onclick = begin;
 }
 // The back button of the phone in the middle of a game asks first, so one wrong touch does not lose the game.
 let backGuard = false;
-function inGame(){ return !!round && (screen === 'question' || screen === 'gate'); }
+function inGame(){ return !!round && (screen === 'question' || screen === 'gate' || screen === 'interlude'); }
 function armBack(){
   if (backGuard) return;
   backGuard = true;
@@ -451,11 +461,41 @@ function answer(pick){
     verdict.scrollIntoView({behavior: 'instant', block: 'start'});
   if (party) requestAnimationFrame(() => requestAnimationFrame(() => cheer(verdict)));
 }
+// A picture card sits after riddles 2, 6, 10, 14 and 18 (every C.interludeEvery). "הידעת?" is after 3, 7, 11, 15 and 19, so they never meet.
+// After riddle 10 the gate comes first and the card right after it. The four fields rotate: shows, trips, clubs, lectures, trips.
+const IL_FIELDS = ['shows', 'trips', 'clubs', 'lectures', 'trips'];
+const ilList = () => (Array.isArray(window.INTERLUDES) ? window.INTERLUDES : []).filter(x => x && x.file && x.text);
+function interludeDue(){
+  if (!C.interludes || !ilList().length) return false;
+  const k = round.at + 1;
+  return k < round.total && k % C.interludeEvery === 2 % C.interludeEvery;
+}
 function forward(){
+  if (screen === 'interlude') { round.at++; return showQuestion(); }
   if (round.at === round.total - 1) return showEnd();
   if (screen === 'question' && round.at % 5 === 4 && C.showGates) return showGate();
+  if (interludeDue() && showInterlude()) return;
   round.at++;
   showQuestion();
+}
+function showInterlude(){
+  const all = ilList(), used = round.il || (round.il = []), n = used.length;
+  const field = IL_FIELDS[n % IL_FIELDS.length];
+  let pool = all.filter(x => x.field === field && !used.includes(x));
+  if (!pool.length) pool = all.filter(x => !used.includes(x));
+  if (!pool.length) return false;
+  const it = pool[Math.floor(Math.random() * pool.length)];
+  used.push(it);
+  const f = it.field === 'trips' ? 'africa' : (it.field in MSG ? it.field : 'business');
+  show('interlude', `<section class="interlude" aria-label="תמונה ושורה קטנה">
+    <figure class="ilpic"><img src="assets/interlude/${esc(it.file)}" alt="${esc(it.alt || '')}" width="1000" height="750" onerror="this.parentNode.hidden=true">
+      ${it.credit ? `<figcaption class="credit">${esc(it.credit)}</figcaption>` : ''}</figure>
+    <p class="illine">${esc(it.text)}</p>
+    <div class="ilbtns"><button type="button" class="go" id="next">המשך</button>
+      <a class="plain ilwa" ${OUT} href="${esc(waToUs(MSG[f]))}">לפרטים בוואטסאפ</a></div>
+  </section>`);
+  $('#next').onclick = () => { if (!tooSoon()) forward(); };
+  return true;
 }
 function showGate(){
   const g = Math.floor(round.at / 5), names = round.gates;
@@ -525,6 +565,8 @@ function showEnd(){
       </div>` : ''}
       <img class="certimg" id="certimg" alt="תעודה: ${n} מתוך ${total}, דרגת ${rank}">
       <a class="go" id="savecert" download="melech-hachayot.png">שמירת התעודה</a>
+      ${C.certificateImageShare ? `<button type="button" class="go sharecert" id="sharecert">שיתוף התעודה לסטטוס</button>
+      <p class="msg" id="sharecertmsg" role="status"></p>` : ''}
       <button type="button" class="plain" id="printcert">הדפסת התעודה</button>
       <p class="small">אם הכפתור לא שומר: לחיצה ארוכה על התעודה, ושמירה.</p>
     </div>` : ''}
@@ -552,6 +594,7 @@ function showEnd(){
     <div class="block">
       <a class="homelink" href="index.html">לדף הבית</a>
       <p class="small note">אין בחידון הגרלה או פרס. זה בשביל הידע וההנאה.</p>
+      ${promoHtml()}
     </div>
     ${logoPlate}
   </section>`);
@@ -584,8 +627,40 @@ function showEnd(){
   let wait = null;
   input.oninput = () => { certName = input.value; clearTimeout(wait); wait = setTimeout(paint, 250); };
   $('#printcert').onclick = printCertificate;
+  if (C.certificateImageShare) $('#sharecert').onclick = shareCertificateImage;
   if (photoUi) wirePhoto(paint);
   paint();
+}
+
+// "Share to status": the certificate picture goes to the share sheet of the phone (WhatsApp is one of the choices) as a real file.
+// A browser that cannot share files gets the picture as a download instead. The picture is made in this page and goes nowhere by itself.
+function dataUrlToBlob(url){
+  const m = /^data:([^;,]+)(;base64)?,(.*)$/.exec(url);
+  if (!m) throw new Error('bad data url');
+  const bin = m[2] ? atob(m[3]) : decodeURIComponent(m[3]), arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], {type: m[1]});
+}
+async function shareCertificateImage(){
+  const msg = $('#sharecertmsg'), src = $('#certimg') && $('#certimg').src;
+  const say = t => { if (msg) msg.textContent = t; };
+  if (!src || src.indexOf('data:') !== 0) { say('התעודה עוד לא מוכנה. נסו שוב בעוד רגע.'); return; }
+  let file;
+  try { file = new File([dataUrlToBlob(src)], 'melech-hachayot.png', {type: 'image/png'}); }
+  catch (e) { say('לא הצלחתי להכין את הקובץ. אפשר ללחוץ לחיצה ארוכה על התעודה ולשמור.'); return; }
+  const text = 'קיבלתי תעודה בחידון ' + C.title + '. בואו לשחק' + (C.shareIncludeSiteLink ? ':\n' + C.siteUrl : '.');
+  if (navigator.canShare && navigator.share) {
+    let can = false;
+    try { can = navigator.canShare({files: [file]}); } catch (e) {}
+    if (can) {
+      try { await navigator.share({files: [file], text}); say('נפתח השיתוף. בוחרים סטטוס בוואטסאפ.'); return; }
+      catch (e) { if (e && e.name === 'AbortError') { say(''); return; } }   // closed by the user: not an error; any other failure falls through to the download
+    }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = 'melech-hachayot.png';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  say('התעודה נשמרה במכשיר. עכשיו מוסיפים אותה לסטטוס בוואטסאפ מהגלריה.');
 }
 
 // Printing: only the certificate is printed. The page sets body.printing-cert and the print style hides everything else.
@@ -822,11 +897,19 @@ async function certificate(name, marks, rank, photo){
     g.restore();
   });
 
-  const pill = g.createLinearGradient(0, 1262, 0, 1380); pill.addColorStop(0, '#ffe08a'); pill.addColorStop(1, '#e9ad2f');
-  g.fillStyle = pill; box(280, 1262, 520, 118, 59); g.fill();
-  write('בואו לשחק גם!', 540, 1304, 40, '#1b1206');
-  g.direction = 'ltr'; g.textAlign = 'center'; g.fillStyle = '#1b1206'; g.font = '700 58px Heebo'; g.fillText(C.phone, 540, 1364);
-  write('ילדים: דרך אבא או אמא', 540, 1420, 30, 'rgba(255,255,255,.8)');
+  const link = C.certificateImageShare ? C.siteUrl.replace(/^https?:\/\//, '').replace(/\/$/, '') : '';
+  const top = link ? 1246 : 1262, ph = link ? 104 : 118;   // with the link line the call-to-action block is a little smaller, still above y=1440
+  const pill = g.createLinearGradient(0, top, 0, top + ph); pill.addColorStop(0, '#ffe08a'); pill.addColorStop(1, '#e9ad2f');
+  g.fillStyle = pill; box(280, top, 520, ph, ph / 2); g.fill();
+  write('בואו לשחק גם!', 540, top + (link ? 38 : 42), link ? 36 : 40, '#1b1206');
+  g.direction = 'ltr'; g.textAlign = 'center'; g.fillStyle = '#1b1206'; g.font = (link ? '700 52px' : '700 58px') + ' Heebo'; g.fillText(C.phone, 540, top + (link ? 90 : 102));
+  if (link) {
+    let size = 40; g.direction = 'ltr'; g.textAlign = 'center'; g.fillStyle = '#ffd76a';
+    g.font = `700 ${size}px Heebo`;
+    while (size > 22 && g.measureText(link).width > 940) { size -= 2; g.font = `700 ${size}px Heebo`; }
+    g.fillText(link, 540, 1398);
+  }
+  write('ילדים: דרך אבא או אמא', 540, link ? 1434 : 1420, 28, 'rgba(255,255,255,.8)');
   return c.toDataURL('image/png');
 }
 
