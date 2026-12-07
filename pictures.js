@@ -36,7 +36,26 @@ window.CARD_NAME = {
   hoopoe: 'דוכיפת', snake: 'נחש', corn_snake: 'כרכן התירס', tortoise: 'צב יבשה', crocodile: 'תנין',
   hamster: 'אוגר', hamster_white: 'אוגר לבן', shark: 'כריש', sperm_whale: 'לוויתן זרע',
   humpback: 'לוויתן גיבן', termites: 'טרמיטים', frog: 'צפרדע', hedgehog: 'קיפוד', okapi: 'אוקפי',
-  leopard: 'נמר', wildebeest: 'גנו', cow: 'פרה', gazelle: 'צבי', panda: 'פנדה ענקית'
+  leopard: 'נמר', wildebeest: 'גנו', cow: 'פרה', gazelle: 'צבי', panda: 'פנדה ענקית',
+  horse: 'סוס', rabbit: 'ארנבת', cat: 'חתול בית', gorilla: 'גורילת הרים', baboon: 'בבון', kangaroo: 'קנגורו', buffalo: 'תאו אפריקני'
+};
+
+// חידות עם תשובות מצוירות: ארבע התשובות הן ארבע חיות שונות, וכל תשובה מוצגת כתמונה במקום כשם.
+// הרשימה לפי סדר התשובות ב-data.js (תשובה ראשונה, שנייה, שלישית, רביעית), והערך הוא שם האיור ב-assets/cards.
+// השם הכתוב נשמר לקורא מסך ומופיע מתחת לתמונה אחרי שעונים.
+// להחזיר חידה לשמות כתובים: למחוק את השורה שלה כאן. לכבות הכול: pictureAnswers: false ב-config.js.
+window.PICTURE_OPTIONS = {
+  q02: ['shark', 'blue_whale', 'giraffe', 'elephant'],
+  n04: ['owl', 'giraffe', 'ostrich', 'elephant'],
+  n41: ['lion', 'rhino', 'camel', 'elephant'],
+  q34: ['rabbit', 'owl', 'dolphin', 'axolotl'],
+  n19: ['elephant', 'sperm_whale', 'giraffe', 'gorilla'],
+  n30: ['cheetah', 'cat', 'leopard', 'lion'],
+  n32: ['wildebeest', 'rhino', 'baboon', 'giraffe'],
+  n37: ['rabbit', 'camel', 'horse', 'giraffe'],
+  n38: ['gazelle', 'ostrich', 'cheetah', 'horse'],
+  n02: ['rabbit', 'koala', 'horse', 'kangaroo'],
+  q23: ['leopard', 'buffalo', 'giraffe', 'rhino']
 };
 
 // צילומים אמיתיים שיש להם כיתוב או תיאור מיוחד. אין חובה לרשום כאן צילום.
@@ -47,3 +66,7 @@ window.PHOTO_NOTES = {
   n09: {cap: 'הדמיה', alt: 'הדמיה: נחש מוציא את לשונו המפוצלת'},
   n25: {cap: 'הדמיה', alt: 'הדמיה: צפרדע ירוקה על אבן ליד מים'}
 };
+
+// צילומי הדמיה שנוצרו בבינה מלאכותית (assets/ai/<שם>.jpg). חיה שמופיעה כאן מוצגת בצילום במקום באיור המצויר, כשההגדרה aiPictures ב-config.js פועלת.
+// להחזיר חיה אחת לאיור מצויר: למחוק אותה מהרשימה.
+window.AI_PICS = ['axolotl', 'baboon', 'blue_whale', 'buffalo', 'camel', 'cat', 'cheetah', 'dolphin', 'elephant', 'gazelle', 'giraffe', 'gorilla', 'horse', 'kangaroo', 'koala', 'leopard', 'lion', 'ostrich', 'owl', 'rabbit', 'rhino', 'shark', 'sperm_whale', 'wildebeest'];
