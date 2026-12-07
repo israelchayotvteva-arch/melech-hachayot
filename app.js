@@ -8,7 +8,7 @@ const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>
 
 // A wrong setting shows a clear message on the screen instead of quietly using something else.
 // A setting that was added later and is missing from an older config.js falls back to this value, so an old file never breaks the site.
-const DEFAULTS = {celebrateCorrect: true, showPendingPictures: false, showPlaceholderPictures: true, lookForPhotos: true, certificatePhoto: true, pictureAnswers: true, aiPictures: true};
+const DEFAULTS = {didYouKnow: true, didYouKnowEvery: 4, celebrateCorrect: true, showPendingPictures: false, showPlaceholderPictures: true, lookForPhotos: true, certificatePhoto: true, pictureAnswers: true, aiPictures: true};
 if (C) for (const k in DEFAULTS) if (C[k] === undefined) C[k] = DEFAULTS[k];
 function configProblem(){
   if (!C) return 'משהו לא נטען. נסו לרענן את הדף.';
@@ -18,7 +18,8 @@ function configProblem(){
   if (![20, 25, 30].includes(C.questionsPerGame)) return 'בהגדרה questionsPerGame מותר רק 20, 25 או 30';
   if (typeof C.autoNextSeconds !== 'number' || C.autoNextSeconds < 0) return 'בהגדרה autoNextSeconds צריך מספר, 0 או יותר';
   if (C.showAfterAnswer !== 'short' && C.showAfterAnswer !== 'all') return 'בהגדרה showAfterAnswer מותר רק short או all';
-  for (const k of ['shuffleAnswers','animations','showPictures','showGates','showPromoCards','showCertificate','showBookletGift',
+  if (!Number.isInteger(C.didYouKnowEvery) || C.didYouKnowEvery < 2 || C.didYouKnowEvery > 20) return 'בהגדרה didYouKnowEvery צריך מספר שלם בין 2 ל-20';
+  for (const k of ['didYouKnow','shuffleAnswers','animations','showPictures','showGates','showPromoCards','showCertificate','showBookletGift',
                    'showLandingShare','showContactButton','shareIncludeSiteLink','askParentsLine','showYoutubeLine','holdBackWhatsappQuiz',
                    'celebrateCorrect','showPendingPictures','showPlaceholderPictures','lookForPhotos','certificatePhoto','pictureAnswers','aiPictures'])
     if (typeof C[k] !== 'boolean') return 'בהגדרה ' + k + ' מותר רק true או false';
@@ -313,6 +314,21 @@ function factBlock(q, ok){
     ${scene ? `<div class="stage${ok ? '' : ' calm'}">${scene.svg}</div>` : ''}`;   // a wrong answer gets the drawing standing still
 }
 
+// "הידעת?": a short fact beside the answer, every C.didYouKnowEvery riddles (not every riddle). Facts live in didyouknow.js.
+// On phones it is a slim card inside the page below the explanation (never over the buttons); on wide screens it sits to the side.
+function dykBlock(q){
+  const list = window.DYK;
+  if (!C.didYouKnow || !Array.isArray(list) || !list.length) return '';
+  if ((round.at + 2) % C.didYouKnowEvery !== 0) return '';
+  const used = round.dyk || (round.dyk = []), own = (window.CARD_OF || {})[q.id];
+  let pool = list.filter(f => f && f.text && !used.includes(f) && f.animal !== own);
+  if (!pool.length) pool = list.filter(f => f && f.text && !used.includes(f));
+  if (!pool.length) return '';
+  const f = pool[Math.floor(Math.random() * pool.length)];
+  used.push(f);
+  return `<aside class="dyk" aria-label="הידעת"><h3>הידעת?</h3><p>${esc(f.text)}</p></aside>`;
+}
+
 // Cheer for a right answer, never for a wrong one and with no sound: a ring and a burst of confetti and stars
 // from the middle of the verdict, a pop on the verdict, a pop on the right answer and a jump of the crown.
 // The burst lives in a fixed layer that ignores touches (pointer-events:none) and clips what flies out, so it
@@ -410,6 +426,7 @@ function answer(pick){
     ${ok ? `<p class="cheerline">${CHEERS[Math.floor(Math.random() * CHEERS.length)]}</p>` : ''}
     ${pictureBlock(q, party)}
     ${factBlock(q, ok)}
+    ${dykBlock(q)}
     <div class="dock"><button type="button" class="go" id="next">${done ? 'לתוצאה שלי' : gateEnd ? 'לסיום השער' : 'לחידה הבאה'}</button><p class="wait"></p></div>`;
   guardPictures(q);
   const verdict = $('.verdict');
