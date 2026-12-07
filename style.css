@@ -136,6 +136,11 @@ body.short .opts.pics.answered .is-off.noimg{display:flex}
 .pic{position:relative;margin:4px auto 14px;width:100%;width:min(100%,max(200px,calc(var(--ar,1.3333) * 50vh)));aspect-ratio:var(--ar,1.3333);border:3px solid var(--gold);border-radius:14px;overflow:hidden;background:var(--deep)}
 .pic img{display:block;width:100%;height:100%;object-fit:cover}
 .pic figcaption{position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,.72);color:#fff;border-radius:6px;padding:1px 9px;font-size:15px;line-height:1.35}
+.dyk{margin:10px 0 14px;border:2px solid var(--gold);border-radius:12px;background:var(--parch);color:var(--ink);padding:10px 14px}
+.dyk h3{font-size:21px;line-height:1.2}
+.dyk p{margin:4px 0 0;font-size:18px;line-height:1.4}
+@media (min-width:1100px){.dyk{position:fixed;top:150px;left:calc(50% + 300px);width:min(260px,calc(50vw - 320px));margin:0}}
+@media print{.dyk{display:none}}
 .why{border-inline-start:5px solid var(--gold);background:rgba(255,215,106,.07);border-radius:4px 12px 12px 4px;padding:6px 14px 2px;margin:8px 0 14px}
 .why .fact{margin:6px 0 10px}
 .why .more{border-top:1px solid var(--line)}

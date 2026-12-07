@@ -69,4 +69,4 @@ window.PHOTO_NOTES = {
 
 // צילומי הדמיה שנוצרו בבינה מלאכותית (assets/ai/<שם>.jpg). חיה שמופיעה כאן מוצגת בצילום במקום באיור המצויר, כשההגדרה aiPictures ב-config.js פועלת.
 // להחזיר חיה אחת לאיור מצויר: למחוק אותה מהרשימה.
-window.AI_PICS = ['axolotl', 'baboon', 'blue_whale', 'buffalo', 'camel', 'cat', 'cheetah', 'dolphin', 'elephant', 'gazelle', 'giraffe', 'gorilla', 'horse', 'kangaroo', 'koala', 'leopard', 'lion', 'ostrich', 'owl', 'rabbit', 'rhino', 'shark', 'sperm_whale', 'wildebeest'];
+window.AI_PICS = ['ant', 'asian_elephant', 'axolotl', 'baboon', 'bat', 'bee', 'blue_whale', 'buffalo', 'camel', 'cat', 'chameleon', 'cheetah', 'corn_snake', 'cow', 'crocodile', 'crow', 'dolphin', 'elephant', 'falcon', 'flamingo', 'frigatebird', 'frog', 'gazelle', 'giraffe', 'gorilla', 'hamster', 'hamster_white', 'hedgehog', 'hippo', 'hoopoe', 'horse', 'humpback', 'ibex', 'kangaroo', 'koala', 'leopard', 'lion', 'okapi', 'oryx', 'ostrich', 'owl', 'panda', 'penguin', 'platypus', 'rabbit', 'rhino', 'salmon', 'sea_otter', 'sea_turtle', 'shark', 'sloth', 'snake', 'sperm_whale', 'termites', 'tortoise', 'whale_shark', 'wildebeest'];
