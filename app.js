@@ -8,7 +8,7 @@ const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>
 
 // A wrong setting shows a clear message on the screen instead of quietly using something else.
 // A setting that was added later and is missing from an older config.js falls back to this value, so an old file never breaks the site.
-const DEFAULTS = {celebrateCorrect: true, showPendingPictures: false, showPlaceholderPictures: true, lookForPhotos: true, certificatePhoto: true};
+const DEFAULTS = {celebrateCorrect: true, showPendingPictures: false, showPlaceholderPictures: true, lookForPhotos: true, certificatePhoto: true, pictureAnswers: true, aiPictures: true};
 if (C) for (const k in DEFAULTS) if (C[k] === undefined) C[k] = DEFAULTS[k];
 function configProblem(){
   if (!C) return 'משהו לא נטען. נסו לרענן את הדף.';
@@ -20,7 +20,7 @@ function configProblem(){
   if (C.showAfterAnswer !== 'short' && C.showAfterAnswer !== 'all') return 'בהגדרה showAfterAnswer מותר רק short או all';
   for (const k of ['shuffleAnswers','animations','showPictures','showGates','showPromoCards','showCertificate','showBookletGift',
                    'showLandingShare','showContactButton','shareIncludeSiteLink','askParentsLine','showYoutubeLine','holdBackWhatsappQuiz',
-                   'celebrateCorrect','showPendingPictures','showPlaceholderPictures','lookForPhotos','certificatePhoto'])
+                   'celebrateCorrect','showPendingPictures','showPlaceholderPictures','lookForPhotos','certificatePhoto','pictureAnswers','aiPictures'])
     if (typeof C[k] !== 'boolean') return 'בהגדרה ' + k + ' מותר רק true או false';
   return '';
 }
@@ -271,12 +271,21 @@ function photoBlock(q, rec, fresh){
   return `<figure class="pic${fresh ? ' reveal' : ''}" style="--ar:${(rec.w / rec.h).toFixed(4)}">
     <img src="${esc(rec.src)}" width="${rec.w}" height="${rec.h}" alt="${esc(note.alt || (window.CARD_NAME || {})[(window.CARD_OF || {})[q.id]] || '')}">${note.cap ? `<figcaption>${esc(note.cap)}</figcaption>` : ''}</figure>`;
 }
+// An AI-made photo (assets/ai/<card>.jpg, listed in AI_PICS in pictures.js) is used for an animal when it exists and the
+// setting aiPictures is on; otherwise the temporary drawing (assets/cards/<card>.svg).
+function aiHas(card){ return !!C.aiPictures && Array.isArray(window.AI_PICS) && window.AI_PICS.includes(card); }
+function cardImg(card, alt){
+  return aiHas(card)
+    ? `<img src="assets/ai/${esc(card)}.jpg" width="640" height="480" alt="${esc(alt)}" draggable="false">`
+    : `<img src="assets/cards/${esc(card)}.svg" width="800" height="600" alt="${esc(alt)}" draggable="false">`;
+}
 function cardBlock(q, fresh){
   const card = (window.CARD_OF || {})[q.id];
   if (!card) return '';
   const name = (window.CARD_NAME || {})[card] || '';
+  const label = aiHas(card) ? 'הדמיה' : 'איור';
   return `<figure class="pic card${fresh ? ' reveal' : ''}" style="--ar:1.3333">
-    <img src="assets/cards/${esc(card)}.svg" width="800" height="600" alt="איור: ${esc(name)}"><figcaption>איור: ${esc(name)}</figcaption></figure>`;
+    ${cardImg(card, label + ': ' + name).replace(' draggable="false"', '')}<figcaption>${label}: ${esc(name)}</figcaption></figure>`;
 }
 function pictureBlock(q, fresh){
   if (!C.showPictures) return '';
@@ -337,16 +346,39 @@ function cheer(anchor){
   document.body.appendChild(layer);
   setTimeout(() => layer.parentNode && layer.parentNode.removeChild(layer), 1700);
 }
+// Picture answers: in a riddle whose four options are four different animals, each option is a picture button
+// (assets/ai/<card>.jpg when aiPictures is on, else assets/cards/<card>.svg; the list PICTURE_OPTIONS in pictures.js) instead of a written name.
+// The name stays as the button's accessible name and appears under the picture once the riddle is answered.
+// If the list is missing, wrong, or a drawing has no name, the riddle stays written. Switch: pictureAnswers in config.js.
+function pictureCards(q){
+  if (!C.pictureAnswers) return null;
+  const map = (window.PICTURE_OPTIONS || {})[q.id], names = window.CARD_NAME || {};
+  if (!Array.isArray(map) || map.length !== q.options.length || new Set(map).size !== map.length) return null;
+  return map.every(c => typeof c === 'string' && names[c]) ? map : null;
+}
+function optionHtml(q, o, i, cards){
+  if (!cards) return `<button type="button" class="opt" data-o="${o}"><i>${LETTERS[i]}</i><span>${esc(q.options[o])}</span><em></em></button>`;
+  return `<button type="button" class="opt pic-opt" data-o="${o}" aria-label="${esc(q.options[o])}"><i aria-hidden="true">${LETTERS[i]}</i>` +
+    `${cardImg(cards[o], '')}<span class="nm" aria-hidden="true">${esc(q.options[o])}</span><em aria-hidden="true"></em></button>`;
+}
 function showQuestion(){
   const {q, order} = round.list[round.at];
+  const cards = pictureCards(q);
   show('question', `<section>
     <p class="count"><span>חידה ${round.at + 1} מתוך ${round.total}</span><span class="crowns">${progress()}</span></p>
     <p class="gatename">${round.gates[Math.floor(round.at / 5)]}</p>
     <h1 class="q">${esc(q.q)}</h1>
-    <div class="opts">${order.map((o, i) => `<button type="button" class="opt" data-o="${o}"><i>${LETTERS[i]}</i><span>${esc(q.options[o])}</span><em></em></button>`).join('')}</div>
+    <div class="opts${cards ? ' pics' : ''}">${order.map((o, i) => optionHtml(q, o, i, cards)).join('')}</div>
+    ${cards && cards.some(aiHas) ? '<p class="simnote">התמונות הן הדמיה שנוצרה במחשב</p>' : ''}
     <div id="after"></div>
   </section>`);
   setTitle('חידה ' + (round.at + 1) + ' מתוך ' + round.total);
+  // a drawing that does not load must never leave a button empty: its written name is shown instead
+  $$('.pic-opt img').forEach(im => {
+    const lost = () => im.closest('.pic-opt').classList.add('noimg');
+    im.addEventListener('error', lost);
+    if (im.complete && im.naturalWidth === 0) lost();
+  });
   $$('.opt').forEach(b => b.onclick = () => { if (!tooSoon()) answer(Number(b.dataset.o)); });
   // the picture of the next two riddles is looked up in advance, so a real photo is ready when it is needed
   for (let k = 0; k < 3; k++) { const nx = round.list[round.at + k]; if (nx) probePhoto(nx.q.id); }
@@ -357,6 +389,10 @@ function mark(b, isRight, isPick){
   if (isRight) { b.classList.add('is-right'); em.textContent = '✓'; }
   else if (isPick) { b.classList.add('is-wrong'); em.textContent = '✗'; }
   else b.classList.add('is-off');
+  if (b.classList.contains('pic-opt')) {   // a picture button tells a screen reader what happened to it
+    const name = b.getAttribute('aria-label');
+    b.setAttribute('aria-label', name + (isRight ? ', התשובה הנכונה' : isPick ? ', הבחירה שלך' : ''));
+  }
 }
 function answer(pick){
   if (round.marks[round.at] !== undefined) return;
@@ -666,7 +702,7 @@ function loadLogo(){
   if (logoImg) return Promise.resolve(logoImg);
   const script = new Promise(res => {
     if (window.LOGO_DATA) return res();
-    const s = document.createElement('script'); s.src = 'logo-data.js?v=4'; s.onload = s.onerror = () => res(); document.head.appendChild(s);
+    const s = document.createElement('script'); s.src = 'logo-data.js?v=6'; s.onload = s.onerror = () => res(); document.head.appendChild(s);
   });
   return script.then(() => new Promise((res, rej) => {
     const im = new Image();
