@@ -2,17 +2,45 @@
 // When a field has several cards one of them is drawn. field: general = כללי, shows = הפעלות, clubs = חוגים, lectures = הרצאות, trips = טיולים.
 // w, h: the real size of a photo that is not 4:3 (these photos are shown whole, never cropped). credit: "צילום: ..." text shown under the picture, if one is needed.
 // The show photos (show-*.jpg) are the blurred, approved copies from photos-week-2026-12-08. The originals are never used.
+// v9 photos round 8/12: the new af-* (Africa) and me-* (Israel with animals) photos come from photos-pool-2026-12-08. No credit line (photographer unknown). app.js never shows the same file twice in a game and avoids the previous game's photos on the same device.
 window.INTERLUDES = [
   {file:'show-iguana.jpg',    field:'general',  text:'ישראל מביא את הטבע למקום שבו אתם.', alt:'ישראל עם איגואנה על הכתף', w:688, h:1100},
   {file:'me-tortoise.jpg',    field:'general',  text:'רגע לנשום. גם האריה לא מזדרז.', alt:'צב ענק רגוע באולם התעמלות'},
+  {file:'af-sea-urchin.jpg', field:'general', text:'קיפוד ים בכף היד, בחוף של קניה. הקוצים חדים, אז מחזיקים אותו בזהירות.', alt:'קיפוד ים בכף יד פתוחה מעל מים צלולים', w:900, h:1200},
+  {file:'af-white-mongoose.jpg', field:'general', text:'נמייה לבנה על סלע, בקניה. פרווה בצבע כזה נדירה בטבע.', alt:'נמייה לבנה על סלע', w:904, h:1200},
+  {file:'af-vervet-baby.jpg', field:'general', text:'אימא קוף מחזיקה את הגור שלה קרוב אליה, על סלע בקניה.', alt:'קוף אם מחזיקה את הגור שלה על סלע', w:904, h:1200},
+  {file:'af-waxbill.jpg', field:'general', text:'ציפור קטנטנה בכחול עם כתם אדום בלחי, כמעט נבלעת בעשב היבש.', alt:'ציפור זעירה כחולה עם לחי אדומה על הקרקע', w:1200, h:800},
+  {file:'af-vervet-flame-tree.jpg', field:'general', text:'קוף יושב בין פרחים אדומים, בקניה. מקום נעים לנוח בו.', alt:'קוף יושב בעץ פורח באדום', w:1200, h:800},
+  {file:'af-jeep-storm.jpg', field:'general', text:'שמיים כבדים מעל דרך עפר אדומה, והג׳יפ ממשיך הלאה.', alt:'ג׳יפ ספארי על דרך עפר אדומה מתחת לשמיים סוערים', w:900, h:1200},
+  {file:'af-storm-clouds.jpg', field:'general', text:'ענן ענק מעל דרך אדומה בקניה. מסתכלים למעלה ומתפעלים.', alt:'ענן ענק מעל דרך עפר אדומה וג׳יפ רחוק', w:900, h:1200},
+  {file:'af-sunset-acacia.jpg', field:'general', text:'השמש האדומה שוקעת מאחורי עץ שיטה. כך נגמר יום באפריקה.', alt:'שמש אדומה שוקעת מאחורי עץ שיטה', w:825, h:1100},
+  {file:'af-beach-dhow.jpg', field:'general', text:'חוף עם עצים, ובמים סירה מסורתית. זה החוף של קניה.', alt:'חוף חולי עם עצים וסירה מסורתית במים טורקיז', w:1100, h:733},
+  {file:'af-dhow-sea.jpg', field:'general', text:'סירה מסורתית על ים כחול, בחוף של קניה.', alt:'סירה מסורתית על ים כחול', w:1200, h:800},
+  {file:'af-hills-waterhole.jpg', field:'general', text:'מישור ירוק, בריכת מים והרים רחוקים, ובעשב חיות רועות.', alt:'מישור ירוק עם בריכת מים והרים, וחיות רועות בעשב', w:675, h:1200},
+  {file:'af-mombasa-tusks.jpg', field:'general', text:'חטי פיל ענקיים מעל הכביש הראשי במומבסה שבקניה.', alt:'שני שערי חטים לבנים ענקיים מעל כביש במומבסה', w:1200, h:800},
   {file:'show-hen.jpg',       field:'shows',    text:'פינת ליטוף: החיה מגיעה עד אליכם, והילדים מגלים אומץ.', alt:'ישראל מחזיק תרנגולת בהפעלה', w:1300, h:812},
+  {file:'me-macaw.jpg', field:'shows', text:'מפגש מקרוב עם תוכי מקאו: צבעים חזקים ומקור חזק.', alt:'ישראל עם תוכי מקאו כחול וצהוב על הכתף', w:898, h:1200},
+  {file:'me-owl.jpg', field:'shows', text:'מפגש מקרוב עם ינשוף קטן: עיניים גדולות שרואות טוב גם בחושך.', alt:'ישראל מחזיק ינשוף קטן ליד הלחי', w:898, h:1200},
+  {file:'me-cockatoo-car.jpg', field:'shows', text:'מפגש עם קקדו לבן: כשהוא מתרגש הוא מרים את הציצית.', alt:'ישראל ברכב עם קקדו לבן על הכתף', w:898, h:1200},
+  {file:'me-two-parrots.jpg', field:'shows', text:'שני תוכים גדולים במפגש אחד: מקאו על היד וקקדו על הכתף.', alt:'ישראל עם מקאו על היד וקקדו על הכתף', w:898, h:1200},
   {file:'show-lizards.jpg',   field:'clubs',    text:'חיה אחת בשבוע בכיתה, וילד שיודע יותר מהמבוגרים.', alt:'ישראל מחזיק שתי להטוטניות על היד', w:710, h:1067},
   {file:'show-tarantula.jpg', field:'clubs',    text:'חיה אחת בשבוע בכיתה, וילד שיודע יותר מהמבוגרים.', alt:'ישראל עם טרנטולה על היד', w:1040, h:1067},
   {file:'show-boa.jpg',       field:'clubs',    text:'חיה אחת בשבוע בכיתה, וילד שיודע יותר מהמבוגרים.', alt:'ישראל מחזיק בואה', w:930, h:925},
+  {file:'me-iguana-hat.jpg', field:'clubs', text:'בחוג לומדים על החיה מקרוב: איגואנה ירוקה אוכלת בעיקר עלים ופרחים.', alt:'ישראל בכובע ספארי עם איגואנה ירוקה על היד', w:898, h:1200},
+  {file:'me-camel.jpg', field:'clubs', text:'בחוג אפשר לשאול הכול. למשל: בדבשת של הגמל יש שומן, לא מים.', alt:'ישראל בכובע ספארי מלטף גמל', w:898, h:1200},
+  {file:'me-tegu.jpg', field:'clubs', text:'לטאת טגו בשחור ולבן, מדרום אמריקה. בחוג מכירים אותה מקרוב.', alt:'ישראל מחזיק לטאת טגו שחורה ולבנה', w:898, h:1200},
   {file:'af-elephants-water.jpg', field:'trips', text:'סוואנה, עדרים ושקיעה, ואוכל כשר, כמו בבית.', alt:'עדר פילים ליד בריכה באדמה אדומה'},
   {file:'af-impalas.jpg',         field:'trips', text:'סוואנה, עדרים ושקיעה, ואוכל כשר, כמו בבית.', alt:'אימפלות בעשב יבש'},
   {file:'af-sky-waterhole.jpg',   field:'trips', text:'סוואנה, עדרים ושקיעה, ואוכל כשר, כמו בבית.', alt:'שמיים עם עננים וג׳יפים ליד בריכת מים'},
   {file:'af-elephant.jpg',        field:'trips', text:'סוואנה, עדרים ושקיעה, ואוכל כשר, כמו בבית.', alt:'פיל בשדה עשב, הרים ברקע'},
   {file:'af-zebras.jpg',          field:'trips', text:'סוואנה, עדרים ושקיעה, ואוכל כשר, כמו בבית.', alt:'שתי זברות בשדה'},
-  {file:'me-stage.jpg',       field:'lectures', text:'הרצאה שהילדים מבקשים שתימשך עוד, והמורים לא מתנגדים.', alt:'ישראל על במה מול שלט ישראל חיות וטבע'}
+  {file:'af-elephant-front.jpg', field:'trips', text:'פיל מביט ישר למצלמה. האוזניים הגדולות עוזרות לו להתקרר.', alt:'פיל מביט אל המצלמה, עננים מעליו', w:1000, h:880},
+  {file:'af-four-elephants.jpg', field:'trips', text:'ארבעה פילים ליד בריכה באדמה האדומה של קניה.', alt:'ארבעה פילים ליד בריכת מים באדמה אדומה', w:1200, h:904},
+  {file:'af-lioness-pond.jpg', field:'trips', text:'לביאה נחה בעשב הירוק ליד בריכה. אריות נחים רוב היום.', alt:'לביאה שוכבת בעשב ירוק ליד בריכה', w:900, h:900},
+  {file:'af-elephant-river.jpg', field:'trips', text:'פיל על גדת הנהר. בטיול עוצרים, מסתכלים ומצלמים בשקט.', alt:'פיל על גדת נהר', w:900, h:1200},
+  {file:'af-kudu.jpg', field:'trips', text:'קודו גדול עם קרניים ארוכות וספירליות. רק לזכרים יש כאלה.', alt:'קודו גדול עם קרניים ספירליות ליד שיח', w:675, h:1200},
+  {file:'af-antelope.jpg', field:'trips', text:'אנטילופה אחת בסוואנה הרחבה. צריך עין חדה כדי לגלות אותה.', alt:'אנטילופה עומדת בסוואנה פתוחה', w:1200, h:900},
+  {file:'me-stage.jpg',       field:'lectures', text:'הרצאה שהילדים מבקשים שתימשך עוד, והמורים לא מתנגדים.', alt:'ישראל על במה מול שלט ישראל חיות וטבע'},
+  {file:'me-giraffes-kenya.jpg', field:'lectures', text:'הרצאה על אפריקה מפי מי שהיה שם, עם תמונות אמיתיות מהדרך.', alt:'ישראל בסלפי עם שתי ג׳ירפות מאחוריו, בקניה', w:751, h:1000},
+  {file:'me-elephant-jeep.jpg', field:'lectures', text:'הרצאה עם סיפורים מהשטח: פיל חופשי בספארי, ישר מהג׳יפ.', alt:'ישראל בג׳יפ ספארי ופיל מאחוריו', w:1200, h:900}
 ];

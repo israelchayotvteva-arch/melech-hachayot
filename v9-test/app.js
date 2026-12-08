@@ -587,6 +587,7 @@ function answer(pick){
 // A picture card sits after riddles 2, 6, 10, 14 and 18 (every C.interludeEvery). "הידעת?" is after 3, 7, 11, 15 and 19, so they never meet.
 // After riddle 10 the gate comes first and the card right after it. The five fields come in this order: general, shows, clubs, trips, lectures (see interludes.js).
 const IL_FIELDS = ['general', 'shows', 'clubs', 'trips', 'lectures'];
+const IL_KEY = 'melech-il-last';
 const ilList = () => (Array.isArray(window.INTERLUDES) ? window.INTERLUDES : []).filter(x => x && x.file && x.text);
 function interludeDue(){
   if (!C.interludes || !ilList().length) return false;
@@ -604,11 +605,16 @@ function forward(){
 function showInterlude(){
   const all = ilList(), used = round.il || (round.il = []), n = used.length;
   const field = IL_FIELDS[n % IL_FIELDS.length];
-  let pool = all.filter(x => x.field === field && !used.includes(x));
-  if (!pool.length) pool = all.filter(x => !used.includes(x));
+  // Never the same photo twice in one game (by file name), and, when there is another choice, not the photos of the previous game on this device (localStorage, never sent).
+  if (!n) round.ilPrev = Array.isArray(store.get(IL_KEY)) ? store.get(IL_KEY) : [];
+  const seen = x => used.some(u => u.file === x.file), notLast = x => !(round.ilPrev || []).includes(x.file);
+  let pool = all.filter(x => x.field === field && !seen(x));
+  if (pool.some(notLast)) pool = pool.filter(notLast);
+  if (!pool.length) pool = all.filter(x => !seen(x));
   if (!pool.length) return false;
   const it = pool[Math.floor(Math.random() * pool.length)];
   used.push(it);
+  store.set(IL_KEY, used.map(x => x.file));
   const f = it.field === 'trips' ? 'africa' : (it.field in MSG ? it.field : 'business');
   const w = it.w || 1000, h = it.h || 750, tall = !!(it.w && it.h && Math.abs(it.w / it.h - 4 / 3) > .05);   // a photo that is not 4:3 is shown whole, never cropped
   show('interlude', `<section class="interlude" aria-label="תמונה ושורה קטנה">
