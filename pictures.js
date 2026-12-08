@@ -23,7 +23,7 @@ window.CARD_OF = {
   n20: 'humpback', n23: 'bee', n24: 'termites', n25: 'frog', n27: 'hedgehog', n28: 'rhino',
   n29: 'okapi', n30: 'leopard', n32: 'wildebeest', n33: 'asian_elephant', n34: 'camel', n35: 'hippo',
   n36: 'cow', n37: 'giraffe', n38: 'gazelle', n39: 'ant', n40: 'ibex', n41: 'elephant', n42: 'panda', n43: 'penguin',
-  n101: 'squirrel', n102: 'beaver', n103: 'red_fox', n104: 'brown_bear', n105: 'red_deer', n106: 'zebra', n107: 'bison', n108: 'woodpecker', n109: 'peacock', n110: 'pelican', n111: 'common_crane', n112: 'marine_iguana', n113: 'komodo_dragon', n114: 'starfish', n115: 'hermit_crab', n116: 'manta_ray', n117: 'ladybug', n118: 'praying_mantis', n119: 'garden_snail', n120: 'orb_weaver'
+  n101: 'squirrel', n102: 'beaver', n103: 'red_fox', n104: 'brown_bear', n105: 'red_deer', n106: 'zebra', n107: 'bison', n108: 'woodpecker', n109: 'peacock', n110: 'pelican', n111: 'common_crane', n112: 'marine_iguana', n113: 'komodo_dragon', n114: 'starfish', n115: 'hermit_crab', n116: 'manta_ray', n117: 'ladybug', n118: 'praying_mantis', n119: 'garden_snail', n120: 'orb_weaver', n121: 'wolf_spider', n122: 'peacock_spider', n123: 'diving_bell_spider'
 };
 
 // שם החיה בעברית, לכיתוב ולתיאור לקורא מסך
@@ -39,7 +39,7 @@ window.CARD_NAME = {
   humpback: 'לוויתן גיבן', termites: 'טרמיטים', frog: 'צפרדע', hedgehog: 'קיפוד', okapi: 'אוקפי',
   leopard: 'נמר', wildebeest: 'גנו', cow: 'פרה', gazelle: 'צבי', panda: 'פנדה ענקית',
   horse: 'סוס', rabbit: 'ארנבת', cat: 'חתול בית', gorilla: 'גורילת הרים', baboon: 'בבון', kangaroo: 'קנגורו', buffalo: 'תאו אפריקני',
-  squirrel: 'סנאי', beaver: 'בונה', red_fox: 'שועל אדום', brown_bear: 'דוב חום', red_deer: 'האייל האציל', zebra: 'זברה', bison: 'ביזון אמריקאי', woodpecker: 'נקר', peacock: 'טווס', pelican: 'שקנאי', common_crane: 'עגור אפור', marine_iguana: 'איגואנה ימית', komodo_dragon: 'דרקון קומודו', starfish: 'כוכב ים', hermit_crab: 'סרטן נזיר', manta_ray: 'המנטה הענקית', ladybug: 'פרת משה רבנו', praying_mantis: 'גמל שלמה', garden_snail: 'חילזון', orb_weaver: 'עכביש אורג רשת עגולה'
+  squirrel: 'סנאי', beaver: 'בונה', red_fox: 'שועל אדום', brown_bear: 'דוב חום', red_deer: 'האייל האציל', zebra: 'זברה', bison: 'ביזון אמריקאי', woodpecker: 'נקר', peacock: 'טווס', pelican: 'שקנאי', common_crane: 'עגור אפור', marine_iguana: 'איגואנה ימית', komodo_dragon: 'דרקון קומודו', starfish: 'כוכב ים', hermit_crab: 'סרטן נזיר', manta_ray: 'המנטה הענקית', ladybug: 'פרת משה רבנו', praying_mantis: 'גמל שלמה', garden_snail: 'חילזון', orb_weaver: 'עכביש אורג רשת עגולה', wolf_spider: 'עכביש זאב', peacock_spider: 'קופצן טווסי', diving_bell_spider: 'עכביש הבועה'
 };
 
 // חידות עם תשובות מצוירות: ארבע התשובות הן ארבע חיות שונות, וכל תשובה מוצגת כתמונה במקום כשם.
@@ -71,6 +71,6 @@ window.PHOTO_NOTES = {
 
 // צילומי הדמיה שנוצרו בבינה מלאכותית (assets/ai/<שם>.jpg). חיה שמופיעה כאן מוצגת בצילום במקום באיור המצויר, כשההגדרה aiPictures ב-config.js פועלת.
 // להחזיר חיה אחת לאיור מצויר: למחוק אותה מהרשימה.
-window.AI_PICS = ['ant', 'asian_elephant', 'axolotl', 'baboon', 'bat', 'bee', 'blue_whale', 'buffalo', 'camel', 'cat', 'chameleon', 'cheetah', 'corn_snake', 'cow', 'crocodile', 'crow', 'dolphin', 'elephant', 'falcon', 'flamingo', 'frigatebird', 'frog', 'gazelle', 'giraffe', 'gorilla', 'hamster', 'hamster_white', 'hedgehog', 'hippo', 'hoopoe', 'horse', 'humpback', 'ibex', 'kangaroo', 'koala', 'leopard', 'lion', 'okapi', 'oryx', 'ostrich', 'owl', 'panda', 'penguin', 'platypus', 'rabbit', 'rhino', 'salmon', 'sea_otter', 'sea_turtle', 'shark', 'sloth', 'snake', 'sperm_whale', 'termites', 'tortoise', 'whale_shark', 'wildebeest', 'squirrel', 'beaver', 'red_fox', 'brown_bear', 'red_deer', 'zebra', 'bison', 'woodpecker', 'peacock', 'pelican', 'common_crane', 'marine_iguana', 'komodo_dragon', 'starfish', 'hermit_crab', 'manta_ray', 'ladybug', 'praying_mantis', 'garden_snail', 'orb_weaver'];
+window.AI_PICS = ['ant', 'asian_elephant', 'axolotl', 'baboon', 'bat', 'bee', 'blue_whale', 'buffalo', 'camel', 'cat', 'chameleon', 'cheetah', 'corn_snake', 'cow', 'crocodile', 'crow', 'dolphin', 'elephant', 'falcon', 'flamingo', 'frigatebird', 'frog', 'gazelle', 'giraffe', 'gorilla', 'hamster', 'hamster_white', 'hedgehog', 'hippo', 'hoopoe', 'horse', 'humpback', 'ibex', 'kangaroo', 'koala', 'leopard', 'lion', 'okapi', 'oryx', 'ostrich', 'owl', 'panda', 'penguin', 'platypus', 'rabbit', 'rhino', 'salmon', 'sea_otter', 'sea_turtle', 'shark', 'sloth', 'snake', 'sperm_whale', 'termites', 'tortoise', 'whale_shark', 'wildebeest', 'squirrel', 'beaver', 'red_fox', 'brown_bear', 'red_deer', 'zebra', 'bison', 'woodpecker', 'peacock', 'pelican', 'common_crane', 'marine_iguana', 'komodo_dragon', 'starfish', 'hermit_crab', 'manta_ray', 'ladybug', 'praying_mantis', 'garden_snail', 'orb_weaver', 'wolf_spider', 'peacock_spider', 'diving_bell_spider'];
 // v9: the only ids that have a real photo in assets/photos/. The game looks only for these, so it makes no requests that end in "not found".
 window.REAL_PHOTOS = ['q05', 'n09', 'n25'];
