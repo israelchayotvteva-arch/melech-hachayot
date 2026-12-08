@@ -9,7 +9,7 @@ const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>
 // A wrong setting shows a clear message on the screen instead of quietly using something else.
 // A setting that was added later and is missing from an older config.js falls back to this value, so an old file never breaks the site.
 const DEFAULTS = {didYouKnow: true, didYouKnowEvery: 4, celebrateCorrect: true, showPendingPictures: false, showPlaceholderPictures: true, lookForPhotos: true, certificatePhoto: true, pictureAnswers: true, aiPictures: true, interludes: true, interludeEvery: 4, certificateImageShare: true, promoFooter: true,
-  headline: 'מי מלך החיות במשפחה שלכם?', challengeLink: true, kingQueenChoice: true, endCard: true, localStreak: true, anonymousCounter: false, counterUrl: '', cartoonScenes: false, interludeWhatsappLink: false};
+  headline: 'מי מלך החיות במשפחה שלכם?', challengeLink: true, kingQueenChoice: true, endCard: true, localStreak: true, anonymousCounter: false, counterUrl: '', cartoonScenes: false, interludeWhatsappLink: false, lowScoreMax: 12, youtubeUrl: ''};
 if (C) for (const k in DEFAULTS) if (C[k] === undefined) C[k] = DEFAULTS[k];
 function configProblem(){
   if (!C) return 'משהו לא נטען. נסו לרענן את הדף.';
@@ -26,6 +26,9 @@ function configProblem(){
                    'celebrateCorrect','showPendingPictures','showPlaceholderPictures','lookForPhotos','certificatePhoto','pictureAnswers','aiPictures','interludes','certificateImageShare','promoFooter','challengeLink','kingQueenChoice','endCard','localStreak','anonymousCounter','cartoonScenes','interludeWhatsappLink'])
     if (typeof C[k] !== 'boolean') return 'בהגדרה ' + k + ' מותר רק true או false';
   if (typeof C.counterUrl !== 'string') return 'בהגדרה counterUrl מותר רק טקסט';
+  if (!Number.isInteger(C.lowScoreMax) || C.lowScoreMax < 0 || C.lowScoreMax > 20) return 'בהגדרה lowScoreMax צריך מספר שלם בין 0 ל-20 (0 מכבה)';
+  if (typeof C.youtubeUrl !== 'string' || (C.youtubeUrl && !/^https:\/\/[^\s"<>]+$/.test(C.youtubeUrl))) return 'בהגדרה youtubeUrl מותרת רק כתובת https';
+  if (C.showYoutubeLine && !C.youtubeUrl) return 'כדי להציג את שורת היוטיוב צריך כתובת בהגדרה youtubeUrl';
   if (C.anonymousCounter && !/^https:\/\/[^\s]+$/.test(C.counterUrl)) return 'כדי להפעיל anonymousCounter צריך כתובת https בהגדרה counterUrl';
   return '';
 }
@@ -165,9 +168,14 @@ const RANK_NAMES = ['גור אריות', 'שומר הסוואנה', "נסיך ה
 const RANK_NAMES_F = ['גורת אריות', 'שומרת הסוואנה', "נסיכת הג'ונגל", 'שרת הממלכה', 'מלכת החיות'];
 const RANK_FROM = [0, 7 / 20, 12 / 20, 16 / 20, 19 / 20];
 let gender = 'm';   // only the wording of the rank. Kept in memory for this page only, never saved.
-// a gate after every 5 questions; the last one is always the crown gate
-const GATE_NAMES = ['שער הגור','שער השועל','שער הנמר','שער האריה','שער הנשר'];
-const gatesFor = total => GATE_NAMES.slice(0, total / 5 - 1).concat('שער הכתר');
+// a gate after every 5 questions; the last one is always the crown gate, and the lion gate always comes right before it.
+// 20 riddles: cub, tiger, lion, crown. 25: cub, fox, tiger, lion, crown. 30: cub, fox, tiger, lion, eagle, crown.
+const GATE_LADDERS = {
+  4: ['שער הגור','שער הנמר','שער האריה','שער הכתר'],
+  5: ['שער הגור','שער השועל','שער הנמר','שער האריה','שער הכתר'],
+  6: ['שער הגור','שער השועל','שער הנמר','שער האריה','שער הנשר','שער הכתר']
+};
+const gatesFor = total => GATE_LADDERS[total / 5] || GATE_LADDERS[4];
 const ADS = ['חוגי חיות, הפעלות ופינות ליטוף', 'מופעים והפעלות עם חיות', 'הרצאות על בעלי חיים'];
 const QUIZ = window.QUIZ;
 const SCENES = window.SCENES || {};
@@ -631,13 +639,16 @@ function showGate(){
 }
 
 // What a friend reads. Warm, an invitation and never a dare. With the challenge link on, the link opens the very same riddles.
-const challengeText = (n, total) => `קיבלתי תעודת ${rankOf(n, total)} במשחק החיות: ${n} מתוך ${total}. מי יעבור אותי?`;
+// A low score (lowScoreMax in config.js, counted out of 20 and scaled for 25 or 30 riddles) is shared as a friendly challenge instead of the proud "I got the title" text.
+const isLowScore = (n, total) => C.lowScoreMax > 0 && n <= Math.round(C.lowScoreMax * total / 20);
+const lowText = (n, total) => `קיבלתי ${n} מתוך ${total} במשחק החיות, בוא תנצח אותי!`;
+const challengeText = (n, total) => isLowScore(n, total) ? lowText(n, total) : `קיבלתי תעודת ${rankOf(n, total)} במשחק החיות: ${n} מתוך ${total}. מי יעבור אותי?`;
 function resultText(who, n, total){
   const base = challengeText(n, total);
   const first = {
     friend: base,
     family: 'משפחה, ' + base,
-    parents: `אבא, אמא, קיבלתי תעודת ${rankOf(n, total)} במשחק החיות: ${n} מתוך ${total}. בואו לנסות לעבור אותי!`
+    parents: isLowScore(n, total) ? `אבא, אמא, קיבלתי ${n} מתוך ${total} במשחק החיות. בואו תנצחו אותי!` : `אבא, אמא, קיבלתי תעודת ${rankOf(n, total)} במשחק החיות: ${n} מתוך ${total}. בואו לנסות לעבור אותי!`
   }[who];
   const link = C.challengeLink && round && round.id ? challengeUrl(round.id, n) : null;
   return first + shareTail(who !== 'parents' && C.askParentsLine, link, link ? 'אותן חידות, אותו סדר:' : '');
@@ -751,7 +762,7 @@ function showEnd(){
 
     <div class="block">
       ${keepHtml()}
-      ${C.showYoutubeLine ? '<p class="tube">עוד חיות ביוטיוב: חפשו ״ישראל חיות וטבע״</p>' : ''}
+      ${C.showYoutubeLine && C.youtubeUrl ? `<p class="tube"><a ${OUT} href="${esc(C.youtubeUrl)}">עוד חיות ביוטיוב: ישראל חיות וטבע</a></p>` : ''}
     </div>
 
     <div class="block">

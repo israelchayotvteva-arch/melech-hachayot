@@ -160,7 +160,8 @@ body.short .opts.pics.answered .is-off.noimg{display:flex}
 .field label{display:block;font-size:16px;margin-bottom:6px}
 .field input{width:100%;border:0;border-radius:10px;background:var(--parch);color:var(--ink);padding:10px;text-align:center;color-scheme:light}
 .certimg{display:block;width:72%;width:min(250px,72%);aspect-ratio:9/16;height:auto;margin:14px auto 12px;border-radius:12px;background:var(--deep)}
-.tube{text-wrap:balance;margin:18px 0 0}
+.tube{text-wrap:balance;margin:18px 0 0;font-size:17px}
+.tube a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
 .end>.plate{margin-top:24px;width:min(240px,66%)}
 .error{margin:40px 0;border:3px solid var(--wrong);border-radius:16px;padding:18px;text-align:center}
 
