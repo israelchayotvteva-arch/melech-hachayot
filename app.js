@@ -8,7 +8,7 @@ const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>
 
 // A wrong setting shows a clear message on the screen instead of quietly using something else.
 // A setting that was added later and is missing from an older config.js falls back to this value, so an old file never breaks the site.
-const DEFAULTS = {didYouKnow: true, didYouKnowEvery: 4, celebrateCorrect: true, celebrateEnd: true, showPendingPictures: false, showPlaceholderPictures: true, lookForPhotos: true, certificatePhoto: true, pictureAnswers: true, aiPictures: true, interludes: true, interludeEvery: 4, certificateImageShare: true, promoFooter: true,
+const DEFAULTS = {didYouKnow: true, didYouKnowPlace: 'card', didYouKnowEvery: 4, celebrateCorrect: true, celebrateEnd: true, showPendingPictures: false, showPlaceholderPictures: true, lookForPhotos: true, certificatePhoto: true, pictureAnswers: true, aiPictures: true, interludes: true, interludeEvery: 4, certificateImageShare: true, promoFooter: true,
   headline: 'מי מלך החיות במשפחה שלכם?', challengeLink: true, kingQueenChoice: true, endCard: true, localStreak: true, anonymousCounter: false, counterUrl: '', cartoonScenes: false, interludeWhatsappLink: false, lowScoreMax: 12, youtubeUrl: ''};
 if (C) for (const k in DEFAULTS) if (C[k] === undefined) C[k] = DEFAULTS[k];
 function configProblem(){
@@ -19,6 +19,7 @@ function configProblem(){
   if (![20, 25, 30].includes(C.questionsPerGame)) return 'בהגדרה questionsPerGame מותר רק 20, 25 או 30';
   if (typeof C.autoNextSeconds !== 'number' || C.autoNextSeconds < 0) return 'בהגדרה autoNextSeconds צריך מספר, 0 או יותר';
   if (C.showAfterAnswer !== 'short' && C.showAfterAnswer !== 'all') return 'בהגדרה showAfterAnswer מותר רק short או all';
+  if (C.didYouKnowPlace !== 'card' && C.didYouKnowPlace !== 'off') return 'בהגדרה didYouKnowPlace מותר רק card או off';
   if (!Number.isInteger(C.didYouKnowEvery) || C.didYouKnowEvery < 2 || C.didYouKnowEvery > 20) return 'בהגדרה didYouKnowEvery צריך מספר שלם בין 2 ל-20';
   if (!Number.isInteger(C.interludeEvery) || C.interludeEvery < 3 || C.interludeEvery > 20) return 'בהגדרה interludeEvery צריך מספר שלם בין 3 ל-20';
   for (const k of ['didYouKnow','shuffleAnswers','animations','showPictures','showGates','showPromoCards','showCertificate','showBookletGift',
@@ -331,7 +332,7 @@ function showStart(){
     ${logoPlate}
     <h1>${esc(C.title)}</h1><h2>${esc(C.subtitle)}</h2>
     ${bannerHtml()}
-    <p>${C.questionsPerGame} חידות. תמונה, ארבע תשובות, ועובדה קטנה על החיה.${C.didYouKnow ? ' מדי פעם יש גם ״הידעת?״.' : ''} מוכנים?</p>
+    <p>${C.questionsPerGame} חידות. תמונה, ארבע תשובות, ועובדה קטנה על החיה.${dykOn() ? ' מדי פעם יש גם ״הידעת?״.' : ''} מוכנים?</p>
     ${C.kingQueenChoice ? `<h3 class="pick-title">מי משחק?</h3>
     <div class="who who2" role="group" aria-label="מי משחק">
       <button type="button" data-g="m" aria-pressed="${gender === 'm'}">אני מלך</button>
@@ -350,7 +351,7 @@ function showStart(){
 }
 // The back button of the phone in the middle of a game asks first, so one wrong touch does not lose the game.
 let backGuard = false;
-function inGame(){ return !!round && (screen === 'question' || screen === 'gate' || screen === 'interlude'); }
+function inGame(){ return !!round && (screen === 'question' || screen === 'gate' || screen === 'interlude' || screen === 'dyk'); }
 function armBack(){
   if (backGuard) return;
   backGuard = true;
@@ -445,21 +446,6 @@ function factBlock(q, ok){
   return `<div class="why"><p class="fact">${esc(q.fact)}</p>
     ${q.extra ? `<p class="more">${esc(q.extra)}</p><p class="source">${esc(q.source)}</p>` : ''}</div>
     ${scene ? `<div class="stage${ok ? '' : ' calm'}">${scene.svg}</div>` : ''}`;   // a wrong answer gets the drawing standing still
-}
-
-// "הידעת?": a short fact beside the answer, every C.didYouKnowEvery riddles (not every riddle). Facts live in didyouknow.js.
-// On phones it is a slim card inside the page below the explanation (never over the buttons); on wide screens it sits to the side.
-function dykBlock(q){
-  const list = window.DYK;
-  if (!C.didYouKnow || !Array.isArray(list) || !list.length) return '';
-  if ((round.at + 2) % C.didYouKnowEvery !== 0) return '';
-  const used = round.dyk || (round.dyk = []), own = (window.CARD_OF || {})[q.id];
-  let pool = list.filter(f => f && f.text && !used.includes(f) && f.animal !== own);
-  if (!pool.length) pool = list.filter(f => f && f.text && !used.includes(f));
-  if (!pool.length) return '';
-  const f = pool[Math.floor(Math.random() * pool.length)];
-  used.push(f);
-  return `<aside class="dyk" aria-label="הידעת"><h3>הידעת?</h3><p>${esc(f.text)}</p></aside>`;
 }
 
 // Cheer for a right answer, never for a wrong one and with no sound: a ring and a burst of confetti and stars
@@ -615,7 +601,6 @@ function answer(pick){
     ${ok ? `<p class="cheerline">${CHEERS[Math.floor(Math.random() * CHEERS.length)]}</p>` : ''}
     ${pictureBlock(q, party)}
     ${factBlock(q, ok)}
-    ${dykBlock(q)}
     <div class="dock"><button type="button" class="go" id="next">${done ? 'לתוצאה שלי' : gateEnd ? 'לסיום השער' : 'לחידה הבאה'}</button><p class="wait"></p></div>`;
   guardPictures(q);
   const verdict = $('.verdict');
@@ -640,7 +625,7 @@ function answer(pick){
     verdict.scrollIntoView({behavior: 'instant', block: 'start'});
   if (party) requestAnimationFrame(() => requestAnimationFrame(() => cheer(verdict)));
 }
-// A picture card sits after riddles 2, 6, 10, 14 and 18 (every C.interludeEvery). "הידעת?" is after 3, 7, 11, 15 and 19, so they never meet.
+// A picture card sits after riddles 2, 6, 10, 14 and 18 (every C.interludeEvery).
 // After riddle 10 the gate comes first and the card right after it. The five fields come in this order: general, shows, clubs, trips, lectures (see interludes.js).
 const IL_FIELDS = ['general', 'shows', 'clubs', 'trips', 'lectures'];
 const IL_KEY = 'melech-il-last';
@@ -650,11 +635,29 @@ function interludeDue(){
   const k = round.at + 1;
   return k < round.total && k % C.interludeEvery === 2 % C.interludeEvery;
 }
+// "הידעת?" (v10): a card on its own screen, never on the answer screen of a riddle (the fact has nothing to do with the riddle just answered).
+// With the default 4 it comes after riddles 4, 8, 12 and 16. A spot that is also a gate (after 5, 10, 15) or a picture card (after 2, 6, 10, 14, 18) moves one riddle earlier,
+// so a "הידעת?" card never sits right after a gate or a picture card without a riddle between them. Facts live in didyouknow.js.
+const dykOn = () => C.didYouKnow && C.didYouKnowPlace === 'card' && Array.isArray(window.DYK) && window.DYK.some(f => f && f.text);
+function dykSpots(total){
+  const taken = k => (C.showGates && k % 5 === 0) || (C.interludes && k % C.interludeEvery === 2 % C.interludeEvery);
+  const spots = [];
+  for (let k = C.didYouKnowEvery; k < total; k += C.didYouKnowEvery) {
+    let p = k;
+    while (p > 1 && taken(p)) p--;
+    if (!taken(p) && p < total && !spots.includes(p)) spots.push(p);
+  }
+  return spots;
+}
+function dykDue(){
+  return dykOn() && dykSpots(round.total).includes(round.at + 1);
+}
 function forward(){
-  if (screen === 'interlude') { round.at++; return showQuestion(); }
+  if (screen === 'interlude' || screen === 'dyk') { round.at++; return showQuestion(); }
   if (round.at === round.total - 1) return showEnd();
   if (screen === 'question' && round.at % 5 === 4 && C.showGates) return showGate();
   if (interludeDue() && showInterlude()) return;
+  if (dykDue() && showDyk()) return;
   round.at++;
   showQuestion();
 }
@@ -679,6 +682,24 @@ function showInterlude(){
     <p class="illine">${esc(it.text)}</p>
     <div class="ilbtns"><button type="button" class="go" id="next">המשך</button>
       ${C.interludeWhatsappLink ? `<a class="plain ilwa" ${OUT} href="${esc(waToUs(MSG[f]))}">לפרטים בוואטסאפ</a>` : ''}</div>
+  </section>`);
+  $('#next').onclick = () => { if (!tooSoon()) forward(); };
+  return true;
+}
+function showDyk(){
+  const list = (window.DYK || []).filter(f => f && f.text), used = round.dyk || (round.dyk = []);
+  let pool = list.filter(f => !used.includes(f));
+  if (!pool.length) pool = list;
+  if (!pool.length) return false;
+  const f = pool[Math.floor(Math.random() * pool.length)];
+  used.push(f);
+  show('dyk', `<section class="dykcard" aria-label="הידעת">
+    <div class="dykbox">
+      <h1>הידעת?</h1>
+      <p class="dyksub">עובדה קטנה מעולם החיות</p>
+      <p class="dyktext">${esc(f.text)}</p>
+    </div>
+    <div class="ilbtns"><button type="button" class="go" id="next">המשך</button></div>
   </section>`);
   $('#next').onclick = () => { if (!tooSoon()) forward(); };
   return true;
