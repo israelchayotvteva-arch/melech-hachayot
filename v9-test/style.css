@@ -155,6 +155,7 @@ body.short .opts.pics.answered .is-off.noimg{display:flex}
 .gate .sum{margin:10px 0 4px;font-size:22px;font-weight:700}
 .cheerline{margin:6px 0 16px;font-size:21px;font-weight:700;color:var(--gold);text-wrap:balance;animation:picin .6s .2s ease-out backwards}
 .score{margin:8px 0 0;font-size:24px;font-weight:700}
+.endhint{margin:8px auto 4px;max-width:32ch;font-size:19px;font-weight:600;line-height:1.4;text-wrap:balance}
 .rank{font-family:FrankRuhl,serif;font-size:clamp(44px,14vw,56px);color:var(--gold);line-height:1.15;margin:8px 0 6px}
 .note{font-size:17px;opacity:.9;margin:0;text-wrap:balance}
 .field label{display:block;font-size:16px;margin-bottom:6px}
@@ -205,6 +206,20 @@ body.short .opts.pics.answered .is-off.noimg{display:flex}
 @keyframes spark{0%{opacity:1;transform:translate(0,0) scale(.3) rotate(0)}12%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 70px)) scale(1) rotate(var(--r))}}
 @keyframes ringout{from{opacity:.9;transform:scale(.3)}to{opacity:0;transform:scale(8)}}
 @keyframes flash{from{opacity:1}to{opacity:0}}
+/* end-of-game party (celebrateEnd): confetti layers and a colourful headline, the colours move from wave to wave */
+.fxlayer.party::before{display:none}
+.fxlayer.party u{position:absolute;top:-24px;width:var(--w);height:calc(var(--w) * 1.6);background:var(--c);border-radius:2px;text-decoration:none;opacity:0;animation:confall 3.4s linear both}
+@keyframes confall{0%{opacity:1;transform:translate(0,0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translate(var(--sw),calc(100vh + 40px)) rotate(var(--r2))}}
+@keyframes hue{to{background-position:300% 0}}
+@keyframes rankhue{0%,100%{color:#ffd76a}20%{color:#ff9f68}40%{color:#ff7eb6}60%{color:#7fd1ff}80%{color:#8fe388}}
+@keyframes bar{0%,100%{border-top-color:#ff7eb6}33%{border-top-color:#7fd1ff}66%{border-top-color:#8fe388}}
+.end .rank{animation:rankhue 5s linear infinite;text-shadow:0 0 22px rgba(255,255,255,.18)}
+.end .block{border-top:3px solid #ff7eb6;animation:bar 5s linear infinite}
+.end .certblock{animation-delay:-1.6s}
+.end .challengeblock{border-color:#7fd1ff;background:linear-gradient(135deg,rgba(255,126,182,.12),rgba(127,209,255,.12))}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .end h1{background:linear-gradient(90deg,#ffd76a,#ff7eb6,#7fd1ff,#8fe388,#ffd76a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:hue 5s linear infinite}
+}
 body.still *{animation:none!important}
 body.still .fxlayer{display:none}
 .verdict.ok{text-shadow:0 0 18px rgba(255,215,106,.45)}

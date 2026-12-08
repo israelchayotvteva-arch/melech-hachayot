@@ -8,7 +8,7 @@ const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>
 
 // A wrong setting shows a clear message on the screen instead of quietly using something else.
 // A setting that was added later and is missing from an older config.js falls back to this value, so an old file never breaks the site.
-const DEFAULTS = {didYouKnow: true, didYouKnowEvery: 4, celebrateCorrect: true, showPendingPictures: false, showPlaceholderPictures: true, lookForPhotos: true, certificatePhoto: true, pictureAnswers: true, aiPictures: true, interludes: true, interludeEvery: 4, certificateImageShare: true, promoFooter: true,
+const DEFAULTS = {didYouKnow: true, didYouKnowEvery: 4, celebrateCorrect: true, celebrateEnd: true, showPendingPictures: false, showPlaceholderPictures: true, lookForPhotos: true, certificatePhoto: true, pictureAnswers: true, aiPictures: true, interludes: true, interludeEvery: 4, certificateImageShare: true, promoFooter: true,
   headline: 'מי מלך החיות במשפחה שלכם?', challengeLink: true, kingQueenChoice: true, endCard: true, localStreak: true, anonymousCounter: false, counterUrl: '', cartoonScenes: false, interludeWhatsappLink: false, lowScoreMax: 12, youtubeUrl: ''};
 if (C) for (const k in DEFAULTS) if (C[k] === undefined) C[k] = DEFAULTS[k];
 function configProblem(){
@@ -23,7 +23,7 @@ function configProblem(){
   if (!Number.isInteger(C.interludeEvery) || C.interludeEvery < 3 || C.interludeEvery > 20) return 'בהגדרה interludeEvery צריך מספר שלם בין 3 ל-20';
   for (const k of ['didYouKnow','shuffleAnswers','animations','showPictures','showGates','showPromoCards','showCertificate','showBookletGift',
                    'showLandingShare','showContactButton','shareIncludeSiteLink','askParentsLine','showYoutubeLine','holdBackWhatsappQuiz',
-                   'celebrateCorrect','showPendingPictures','showPlaceholderPictures','lookForPhotos','certificatePhoto','pictureAnswers','aiPictures','interludes','certificateImageShare','promoFooter','challengeLink','kingQueenChoice','endCard','localStreak','anonymousCounter','cartoonScenes','interludeWhatsappLink'])
+                   'celebrateCorrect','celebrateEnd','showPendingPictures','showPlaceholderPictures','lookForPhotos','certificatePhoto','pictureAnswers','aiPictures','interludes','certificateImageShare','promoFooter','challengeLink','kingQueenChoice','endCard','localStreak','anonymousCounter','cartoonScenes','interludeWhatsappLink'])
     if (typeof C[k] !== 'boolean') return 'בהגדרה ' + k + ' מותר רק true או false';
   if (typeof C.counterUrl !== 'string') return 'בהגדרה counterUrl מותר רק טקסט';
   if (!Number.isInteger(C.lowScoreMax) || C.lowScoreMax < 0 || C.lowScoreMax > 20) return 'בהגדרה lowScoreMax צריך מספר שלם בין 0 ל-20 (0 מכבה)';
@@ -495,6 +495,62 @@ function cheer(anchor){
   document.body.appendChild(layer);
   setTimeout(() => layer.parentNode && layer.parentNode.removeChild(layer), 1700);
 }
+// End-of-game celebration (setting celebrateEnd): fireworks and falling confetti over the end screen, no sound.
+// The colours change from wave to wave (warm, cool, pink and lime, rainbow). Everything lives in fixed layers that ignore
+// touches and are removed by themselves, so no button is ever blocked. Off for reduced motion and when animations are off.
+const PARTY_PALETTES = [
+  ['#ffd76a', '#ff9f68', '#ff5e5e', '#fff6e0'],
+  ['#7fd1ff', '#5b8cff', '#b48cff', '#e8f6ff'],
+  ['#ff7eb6', '#8fe388', '#ffe14d', '#ffffff'],
+  ['#ff5e5e', '#ffd76a', '#8fe388', '#7fd1ff', '#b48cff', '#ff7eb6']
+];
+function celebrateEnd(){
+  if (!C.celebrateEnd || still()) return;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const kill = (el, ms) => setTimeout(() => el.parentNode && el.parentNode.removeChild(el), ms);
+  const k = Math.min(1, innerWidth / 440);
+  PARTY_PALETTES.forEach((pal, wave) => {
+    // confetti: one layer per wave, falling from the top
+    setTimeout(() => {
+      const layer = document.createElement('div');
+      layer.className = 'fxlayer party'; layer.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < 38; i++) {
+        const u = document.createElement('u');
+        u.style.left = rnd(0, 100).toFixed(1) + '%';
+        u.style.setProperty('--c', pal[i % pal.length]);
+        u.style.setProperty('--sw', Math.round(rnd(-70, 70)) + 'px');
+        u.style.setProperty('--r2', Math.round(rnd(-720, 720)) + 'deg');
+        u.style.setProperty('--w', Math.round(rnd(7, 12)) + 'px');
+        u.style.animationDuration = rnd(2.6, 4.4).toFixed(2) + 's';
+        u.style.animationDelay = rnd(0, 1.2).toFixed(2) + 's';
+        layer.appendChild(u);
+      }
+      document.body.appendChild(layer); kill(layer, 6200);
+    }, wave * 1700);
+    // fireworks: two bursts per wave in the upper part of the screen, each in the wave's colours
+    [0, 1].forEach(j => setTimeout(() => {
+      const layer = document.createElement('div');
+      layer.className = 'fxlayer party'; layer.setAttribute('aria-hidden', 'true');
+      layer.style.setProperty('--x', Math.round(rnd(.18, .82) * innerWidth) + 'px');
+      layer.style.setProperty('--y', Math.round(rnd(.14, .42) * innerHeight) + 'px');
+      const ring = document.createElement('i'); ring.className = 'ring'; ring.style.borderColor = pal[0]; layer.appendChild(ring);
+      const N = 34;
+      for (let i = 0; i < N; i++) {
+        const a = (i / N) * Math.PI * 2 + rnd(0, .3), d = rnd(70, 150) * k;
+        const b = document.createElement('b');
+        if (i % 3 === 0) b.className = 'star';
+        b.style.setProperty('--dx', Math.round(Math.cos(a) * d) + 'px');
+        b.style.setProperty('--dy', Math.round(Math.sin(a) * d) + 'px');
+        b.style.setProperty('--z', rnd(8, 15).toFixed(1) + 'px');
+        b.style.setProperty('--r', Math.round(rnd(-270, 270)) + 'deg');
+        b.style.setProperty('--c', pal[i % pal.length]);
+        b.style.setProperty('--t', Math.round(rnd(0, 90)) + 'ms');
+        layer.appendChild(b);
+      }
+      document.body.appendChild(layer); kill(layer, 1800);
+    }, wave * 1700 + j * 650));
+  });
+}
 // Picture answers: in a riddle whose four options are four different animals, each option is a picture button
 // (assets/ai/<card>.jpg when aiPictures is on, else assets/cards/<card>.svg; the list PICTURE_OPTIONS in pictures.js) instead of a written name.
 // The name stays as the button's accessible name and appears under the picture once the riddle is answered.
@@ -693,10 +749,12 @@ function showEnd(){
   const photoUi = C.showCertificate && C.certificatePhoto;
   const rec = recordGame(n, total);
   ping('finish');
+  celebrateEnd();
   const vs = versusLine(n);
   show('end', `<section class="end">
     ${bigCrown}
-    <h1>סיימתם את החידון!</h1>
+    <h1>וואו, כל הכבוד! סיימתם בדרגת ${rank}!</h1>
+    ${C.showCertificate ? `<p class="endhint">כתבו שם${photoUi ? ', הוסיפו תמונה' : ''} וקבלו תעודה אישית לשיתוף עם החברים.</p>` : ''}
     <p class="score">עניתם נכון על ${n} מתוך ${total}</p>
     <div class="rank">דרגת ${rank}</div>
     ${vs ? `<p class="versus">${esc(vs)}</p>` : ''}
