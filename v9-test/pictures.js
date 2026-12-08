@@ -22,7 +22,7 @@ window.CARD_OF = {
   n15: 'hamster', n16: 'hamster_white', n17: 'hamster', n18: 'shark', n19: 'sperm_whale',
   n20: 'humpback', n23: 'bee', n24: 'termites', n25: 'frog', n27: 'hedgehog', n28: 'rhino',
   n29: 'okapi', n30: 'leopard', n32: 'wildebeest', n33: 'asian_elephant', n34: 'camel', n35: 'hippo',
-  n36: 'cow', n37: 'giraffe', n38: 'gazelle', n39: 'ant', n40: 'ibex', n41: 'elephant', n42: 'panda'
+  n36: 'cow', n37: 'giraffe', n38: 'gazelle', n39: 'ant', n40: 'ibex', n41: 'elephant', n42: 'panda', n43: 'penguin'
 };
 
 // שם החיה בעברית, לכיתוב ולתיאור לקורא מסך
