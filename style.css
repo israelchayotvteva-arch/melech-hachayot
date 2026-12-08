@@ -155,12 +155,14 @@ body.short .opts.pics.answered .is-off.noimg{display:flex}
 .gate .sum{margin:10px 0 4px;font-size:22px;font-weight:700}
 .cheerline{margin:6px 0 16px;font-size:21px;font-weight:700;color:var(--gold);text-wrap:balance;animation:picin .6s .2s ease-out backwards}
 .score{margin:8px 0 0;font-size:24px;font-weight:700}
+.endhint{margin:8px auto 4px;max-width:32ch;font-size:19px;font-weight:600;line-height:1.4;text-wrap:balance}
 .rank{font-family:FrankRuhl,serif;font-size:clamp(44px,14vw,56px);color:var(--gold);line-height:1.15;margin:8px 0 6px}
 .note{font-size:17px;opacity:.9;margin:0;text-wrap:balance}
 .field label{display:block;font-size:16px;margin-bottom:6px}
 .field input{width:100%;border:0;border-radius:10px;background:var(--parch);color:var(--ink);padding:10px;text-align:center;color-scheme:light}
 .certimg{display:block;width:72%;width:min(250px,72%);aspect-ratio:9/16;height:auto;margin:14px auto 12px;border-radius:12px;background:var(--deep)}
-.tube{text-wrap:balance;margin:18px 0 0}
+.tube{text-wrap:balance;margin:18px 0 0;font-size:17px}
+.tube a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
 .end>.plate{margin-top:24px;width:min(240px,66%)}
 .error{margin:40px 0;border:3px solid var(--wrong);border-radius:16px;padding:18px;text-align:center}
 
@@ -204,6 +206,20 @@ body.short .opts.pics.answered .is-off.noimg{display:flex}
 @keyframes spark{0%{opacity:1;transform:translate(0,0) scale(.3) rotate(0)}12%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 70px)) scale(1) rotate(var(--r))}}
 @keyframes ringout{from{opacity:.9;transform:scale(.3)}to{opacity:0;transform:scale(8)}}
 @keyframes flash{from{opacity:1}to{opacity:0}}
+/* end-of-game party (celebrateEnd): confetti layers and a colourful headline, the colours move from wave to wave */
+.fxlayer.party::before{display:none}
+.fxlayer.party u{position:absolute;top:-24px;width:var(--w);height:calc(var(--w) * 1.6);background:var(--c);border-radius:2px;text-decoration:none;opacity:0;animation:confall 3.4s linear both}
+@keyframes confall{0%{opacity:1;transform:translate(0,0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translate(var(--sw),calc(100vh + 40px)) rotate(var(--r2))}}
+@keyframes hue{to{background-position:300% 0}}
+@keyframes rankhue{0%,100%{color:#ffd76a}20%{color:#ff9f68}40%{color:#ff7eb6}60%{color:#7fd1ff}80%{color:#8fe388}}
+@keyframes bar{0%,100%{border-top-color:#ff7eb6}33%{border-top-color:#7fd1ff}66%{border-top-color:#8fe388}}
+.end .rank{animation:rankhue 5s linear infinite;text-shadow:0 0 22px rgba(255,255,255,.18)}
+.end .block{border-top:3px solid #ff7eb6;animation:bar 5s linear infinite}
+.end .certblock{animation-delay:-1.6s}
+.end .challengeblock{border-color:#7fd1ff;background:linear-gradient(135deg,rgba(255,126,182,.12),rgba(127,209,255,.12))}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .end h1{background:linear-gradient(90deg,#ffd76a,#ff7eb6,#7fd1ff,#8fe388,#ffd76a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:hue 5s linear infinite}
+}
 body.still *{animation:none!important}
 body.still .fxlayer{display:none}
 .verdict.ok{text-shadow:0 0 18px rgba(255,215,106,.45)}
@@ -241,3 +257,33 @@ body.still .fxlayer{display:none}
 .promoline .tel{display:block;font-size:20px;font-weight:700;margin-top:2px}
 .sharecert{margin-top:12px}
 @media print{.interlude,.promoline,.sharecert{display:none}}
+
+/* v9: new ranks on the landing ladder, king/queen choice, challenge banner and block, end card, personal best, tall interlude photos */
+.ladder li{font-size:clamp(13px,3.7vw,16px);padding:8px 2px;overflow-wrap:anywhere}
+.ladder li:nth-child(1){height:64px}
+.ladder li:nth-child(2){height:84px}
+.ladder li:nth-child(3){height:104px}
+.ladder li:nth-child(4){height:124px}
+.ladder li:nth-child(5){height:152px}
+.ladder{grid-template-columns:repeat(5,1fr)}
+.who2{margin:4px 0 0}
+.who2.who{margin-bottom:0}
+.pick-title{margin:18px 0 8px!important;font-size:19px}
+.banner{background:var(--parch);color:var(--ink);border-radius:16px;padding:12px 14px;margin:0 0 16px;font-weight:700;font-size:22px;line-height:1.3;text-align:center;text-wrap:balance}
+.banner small{display:block;font-weight:400;font-size:16px;margin-top:4px}
+.versus{margin:0 0 14px;font-size:21px;font-weight:700;color:var(--gold);text-wrap:balance}
+.best{margin:8px 0 0;font-size:18px;opacity:.95;text-wrap:balance}
+.start .best{margin:0 0 18px}
+.challengeblock{border:2px solid var(--gold);border-radius:18px;padding:16px 12px 14px;margin-top:22px;background:rgba(255,215,106,.07)}
+.challengeblock h2{font-size:28px;line-height:1.2;margin-bottom:6px}
+.challengeblock p{margin:0 0 10px;text-wrap:balance}
+.endcard{margin-top:26px}
+.endcard h2{font-size:27px;line-height:1.25;margin-bottom:6px}
+.endcard>p{margin:0 0 6px}
+.endcard .go{margin-top:12px;font-size:20px}
+.endcard .notnow{display:inline-block;margin-top:14px;background:none;border:0;color:var(--ink);text-decoration:underline;font-size:17px;padding:10px 14px;min-height:44px;opacity:.9}
+.ilpic.tall img{aspect-ratio:auto;width:auto;max-width:100%;max-height:56vh;margin:0 auto;object-fit:contain}
+.fbrow{display:flex;flex-direction:column}
+
+.endcard .msg,.challengeblock .msg:empty{min-height:0}
+.challengeblock .msg:empty{margin:0}

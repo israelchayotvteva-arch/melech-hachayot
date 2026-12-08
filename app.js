@@ -8,11 +8,12 @@ const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>
 
 // A wrong setting shows a clear message on the screen instead of quietly using something else.
 // A setting that was added later and is missing from an older config.js falls back to this value, so an old file never breaks the site.
-const DEFAULTS = {didYouKnow: true, didYouKnowEvery: 4, celebrateCorrect: true, showPendingPictures: false, showPlaceholderPictures: true, lookForPhotos: true, certificatePhoto: true, pictureAnswers: true, aiPictures: true, interludes: true, interludeEvery: 4, certificateImageShare: true, promoFooter: true};
+const DEFAULTS = {didYouKnow: true, didYouKnowEvery: 4, celebrateCorrect: true, celebrateEnd: true, showPendingPictures: false, showPlaceholderPictures: true, lookForPhotos: true, certificatePhoto: true, pictureAnswers: true, aiPictures: true, interludes: true, interludeEvery: 4, certificateImageShare: true, promoFooter: true,
+  headline: 'מי מלך החיות במשפחה שלכם?', challengeLink: true, kingQueenChoice: true, endCard: true, localStreak: true, anonymousCounter: false, counterUrl: '', cartoonScenes: false, interludeWhatsappLink: false, lowScoreMax: 12, youtubeUrl: ''};
 if (C) for (const k in DEFAULTS) if (C[k] === undefined) C[k] = DEFAULTS[k];
 function configProblem(){
   if (!C) return 'משהו לא נטען. נסו לרענן את הדף.';
-  for (const k of ['phone','phoneIntl','siteUrl','title','subtitle','hook'])
+  for (const k of ['phone','phoneIntl','siteUrl','title','subtitle','hook','headline'])
     if (typeof C[k] !== 'string' || !C[k].trim()) return 'חסר ערך בהגדרה ' + k;
   if (!/^[0-9]+$/.test(C.phoneIntl)) return 'בהגדרה phoneIntl מותרות ספרות בלבד';
   if (![20, 25, 30].includes(C.questionsPerGame)) return 'בהגדרה questionsPerGame מותר רק 20, 25 או 30';
@@ -22,8 +23,13 @@ function configProblem(){
   if (!Number.isInteger(C.interludeEvery) || C.interludeEvery < 3 || C.interludeEvery > 20) return 'בהגדרה interludeEvery צריך מספר שלם בין 3 ל-20';
   for (const k of ['didYouKnow','shuffleAnswers','animations','showPictures','showGates','showPromoCards','showCertificate','showBookletGift',
                    'showLandingShare','showContactButton','shareIncludeSiteLink','askParentsLine','showYoutubeLine','holdBackWhatsappQuiz',
-                   'celebrateCorrect','showPendingPictures','showPlaceholderPictures','lookForPhotos','certificatePhoto','pictureAnswers','aiPictures','interludes','certificateImageShare','promoFooter'])
+                   'celebrateCorrect','celebrateEnd','showPendingPictures','showPlaceholderPictures','lookForPhotos','certificatePhoto','pictureAnswers','aiPictures','interludes','certificateImageShare','promoFooter','challengeLink','kingQueenChoice','endCard','localStreak','anonymousCounter','cartoonScenes','interludeWhatsappLink'])
     if (typeof C[k] !== 'boolean') return 'בהגדרה ' + k + ' מותר רק true או false';
+  if (typeof C.counterUrl !== 'string') return 'בהגדרה counterUrl מותר רק טקסט';
+  if (!Number.isInteger(C.lowScoreMax) || C.lowScoreMax < 0 || C.lowScoreMax > 20) return 'בהגדרה lowScoreMax צריך מספר שלם בין 0 ל-20 (0 מכבה)';
+  if (typeof C.youtubeUrl !== 'string' || (C.youtubeUrl && !/^https:\/\/[^\s"<>]+$/.test(C.youtubeUrl))) return 'בהגדרה youtubeUrl מותרת רק כתובת https';
+  if (C.showYoutubeLine && !C.youtubeUrl) return 'כדי להציג את שורת היוטיוב צריך כתובת בהגדרה youtubeUrl';
+  if (C.anonymousCounter && !/^https:\/\/[^\s]+$/.test(C.counterUrl)) return 'כדי להפעיל anonymousCounter צריך כתובת https בהגדרה counterUrl';
   return '';
 }
 const problem = configProblem();
@@ -47,19 +53,37 @@ const MSG = {
   shows: 'שלום, אשמח לפרטים על הפעלות ומופעים עם חיות.',
   giftPlayed: 'שלום, שיחקתי בחידון ' + C.title + '. אשמח לקבל את חוברת החנוכה במתנה.',
   gift: 'שלום, אשמח לקבל את חוברת החנוכה במתנה.',
-  consent: ' אני מבוגר, ואשמח לקבל גם עדכונים.'
+  consent: ' אני מבוגר, ואשמח לקבל גם עדכונים.',
+  // the three buttons of the end card. Each says the person came from the quiz.
+  endClubs: 'שלום ישראל, הגעתי מחידון ' + C.title + ' ואשמח לפרטים על חוג חיות לכיתה או לקבוצה.',
+  endShows: 'שלום ישראל, הגעתי מחידון ' + C.title + ' ואשמח לפרטים על הפעלה, הרצאה או יום הולדת עם חיות.',
+  endAfrica: 'שלום ישראל, הגעתי מחידון ' + C.title + ' ואשמח לפרטים על הטיולים לאפריקה.'
 };
 
 // The lines under every share text. The number sits on its own line so a narrow phone never breaks it.
-function shareTail(askParents){
+function shareTail(askParents, link, label){
   const lines = [];
-  if (C.shareIncludeSiteLink) lines.push('לשחק:', C.siteUrl);
+  if (C.shareIncludeSiteLink) lines.push(label || 'לשחק:', link || C.siteUrl);
   // with the play link above, the quiz is already there, so the line offers the booklet (only while the gift is switched on)
   const offer = C.shareIncludeSiteLink && C.showBookletGift ? 'רוצים גם חוברת חנוכה במתנה?' : 'רוצים את החידון?';
   lines.push(offer + (askParents ? ' בקשו מאבא או אמא לשלוח ״חידון״ אל' : ' שלחו ״חידון״ אל'), C.phone);
   return '\n' + lines.join('\n');
 }
 
+// An optional anonymous counter. Off unless anonymousCounter is true and counterUrl is an https address. Only the event name is sent: no score, no name, nothing else.
+function ping(ev){
+  if (!C.anonymousCounter || !/^https:\/\//.test(C.counterUrl)) return;
+  try { new Image().src = C.counterUrl + (C.counterUrl.indexOf('?') < 0 ? '?' : '&') + 'e=' + encodeURIComponent(ev); } catch (e) {}
+}
+async function copyString(text){
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px;top:0';
+    document.body.appendChild(t); t.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {}
+    t.remove(); return ok;
+  }
+}
 async function copyText(box){
   try { await navigator.clipboard.writeText(box.value); return true; }
   catch (e) {
@@ -88,8 +112,8 @@ function wireShare(textOf){
   return fill;
 }
 
-const giftHtml = () => `<h2>הורים, מתנה לחנוכה</h2>
-  <p>חוברת חנוכה להדפסה. שלחו לי הודעה בוואטסאפ ואשלח לכם.</p>
+const giftHtml = () => `<h2>הורים, חוברת חנוכה במתנה</h2>
+  <p>חוברת להדפסה לימי החנוכה. שלחו לי הודעה בוואטסאפ, ואשלח לכם אותה.</p>
   <label class="tick"><input type="checkbox" id="consent" autocomplete="off"><span>אני מבוגר, ואשמח לקבל גם עדכונים. להפסקה בכל זמן: ״הסר״.</span></label>
   <a class="go" id="giftlink" ${OUT}>לקבלת החוברת בוואטסאפ</a>
   <p class="small">ההודעה נפתחת אצלכם, ואתם שולחים אותה בעצמכם.</p>
@@ -105,14 +129,14 @@ function vcardHref(){
   const card = ['BEGIN:VCARD','VERSION:3.0','N:;ישראל חיות וטבע;;;','FN:ישראל חיות וטבע','ORG:ישראל חיות וטבע','TEL;TYPE=CELL:+' + C.phoneIntl,'END:VCARD',''].join('\r\n');
   return 'data:text/vcard;charset=utf-8,' + encodeURIComponent(card);
 }
-const keepHtml = () => `<p class="keep">שמרו את המספר: ישראל חיות וטבע<span class="tel">${phoneHtml()}</span></p>
+const keepHtml = () => `<p class="keep">שמרו את המספר של ישראל חיות וטבע<span class="tel">${phoneHtml()}</span></p>
   ${C.showContactButton ? `<a class="plain" id="addcontact" download="israel-chayot-vateva.vcf" href="${esc(vcardHref())}">הוספה לאנשי הקשר</a>` : ''}`;
 
 // A light line at the bottom: the four fields and the phone. Never a button, so it is not pushy. promoFooter:false hides it everywhere.
-const promoHtml = () => C.promoFooter ? `<p class="promoline">חוגים · הרצאות · הפעלות · טיולים<span class="tel">${phoneHtml()}</span></p>` : '';
+const promoHtml = () => C.promoFooter ? `<p class="promoline">חוגי חיות · הפעלות · הרצאות · טיולים לאפריקה<span class="tel">${phoneHtml()}</span></p>` : '';
 
 function applyTexts(){
-  for (const k of ['title','subtitle','hook']) $$(`[data-text="${k}"]`).forEach(el => el.textContent = C[k]);
+  for (const k of ['title','subtitle','hook','headline']) $$(`[data-text="${k}"]`).forEach(el => el.textContent = C[k]);
   $$('[data-phone]').forEach(el => el.textContent = C.phone);
   $$('[data-count]').forEach(el => el.textContent = C.questionsPerGame);
   $$('[data-wa]').forEach(el => el.href = waToUs(MSG[el.dataset.wa]));
@@ -124,11 +148,11 @@ function landing(){
   if (C.showBookletGift) { gift.innerHTML = giftHtml(); gift.hidden = false; wireGift(MSG.gift); }
   if (C.showLandingShare) {
     $('#sharebody').innerHTML = shareHtml(); share.hidden = false;
-    wireShare(() => 'חידון ' + C.title + ': ' + C.subtitle + ' על עולם החיות. כמה תדעו?' + shareTail(C.askParentsLine));
+    wireShare(() => C.headline + ' ' + C.questionsPerGame + ' חידות על חיות, עם תמונה והסבר, ובסוף תעודה. בואו לנסות!' + shareTail(C.askParentsLine));
   }
   keep.innerHTML = keepHtml();
   const pl = $('#promoline');
-  if (pl) { pl.innerHTML = C.promoFooter ? 'חוגים · הרצאות · הפעלות · טיולים<span class="tel">' + phoneHtml() + '</span>' : ''; pl.hidden = !C.promoFooter; }
+  if (pl) { pl.innerHTML = C.promoFooter ? 'חוגי חיות · הפעלות · הרצאות · טיולים לאפריקה<span class="tel">' + phoneHtml() + '</span>' : ''; pl.hidden = !C.promoFooter; }
 }
 
 applyTexts();
@@ -139,12 +163,20 @@ if (page !== 'quiz') return;
 const app = $('#app');
 const LETTERS = ['א','ב','ג','ד'];
 // ranks: the lowest share of right answers for each rank. With 20 questions this gives 8, 14, 17 and 20 (the same as before).
-const RANK_NAMES = ['גור','שועל','נמר','אריה','מלך החיות'];
-const RANK_FROM = [0, .4, .7, .85, 1];
-// a gate after every 5 questions; the last one is always the crown gate
-const GATE_NAMES = ['שער הגור','שער השועל','שער הנמר','שער האריה','שער הנשר'];
-const gatesFor = total => GATE_NAMES.slice(0, total / 5 - 1).concat('שער הכתר');
-const ADS = ['חוגי חיות, הפעלות ופינות ליטוף', 'מופעים והפעלות עם חיות', 'הרצאות על בעלי חיים'];
+// v9: five ranks. With 20 riddles: 0-6, 7-11, 12-15, 16-18, 19-20. The second name of each pair is the wording for "אני מלכה".
+const RANK_NAMES = ['גור אריות', 'שומר הסוואנה', "נסיך הג'ונגל", 'שר הממלכה', 'מלך החיות'];
+const RANK_NAMES_F = ['גורת אריות', 'שומרת הסוואנה', "נסיכת הג'ונגל", 'שרת הממלכה', 'מלכת החיות'];
+const RANK_FROM = [0, 7 / 20, 12 / 20, 16 / 20, 19 / 20];
+let gender = 'm';   // only the wording of the rank. Kept in memory for this page only, never saved.
+// a gate after every 5 questions; the last one is always the crown gate, and the lion gate always comes right before it.
+// 20 riddles: cub, tiger, lion, crown. 25: cub, fox, tiger, lion, crown. 30: cub, fox, tiger, lion, eagle, crown.
+const GATE_LADDERS = {
+  4: ['שער הגור','שער הנמר','שער האריה','שער הכתר'],
+  5: ['שער הגור','שער השועל','שער הנמר','שער האריה','שער הכתר'],
+  6: ['שער הגור','שער השועל','שער הנמר','שער האריה','שער הנשר','שער הכתר']
+};
+const gatesFor = total => GATE_LADDERS[total / 5] || GATE_LADDERS[4];
+const ADS = ['חוג חיות לכיתה או לקבוצה', 'הפעלה ופינת ליטוף עם חיות אמיתיות', 'הרצאה על בעלי חיים, לילדים ולמבוגרים'];
 const QUIZ = window.QUIZ;
 const SCENES = window.SCENES || {};
 if (!Array.isArray(QUIZ) || QUIZ.length < C.questionsPerGame) {
@@ -157,6 +189,28 @@ const store = {
   get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
+// Personal best and days in a row. Saved only in this phone's browser (localStorage), never sent. localStreak:false switches it off and removes it.
+const STATS_KEY = 'melech-stats';
+if (!C.localStreak) { try { localStorage.removeItem(STATS_KEY); } catch (e) {} }
+const dayKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function readStats(){
+  if (!C.localStreak) return null;
+  const v = store.get(STATS_KEY);
+  if (!v || typeof v !== 'object' || v.total !== C.questionsPerGame || !Number.isInteger(v.best) || v.best < 0 || v.best > v.total) return null;
+  return v;
+}
+// records the finished game; returns {prevBest, best, streak}
+function recordGame(n, total){
+  if (!C.localStreak) return null;
+  const old = readStats(), prevBest = old ? old.best : null;
+  const now = new Date(), today = dayKey(now), yest = dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+  let streak = old && Number.isInteger(old.streak) ? old.streak : 0;
+  if (!old || old.last !== today) streak = old && old.last === yest ? streak + 1 : 1;
+  else streak = Math.max(1, streak);
+  const st = {total, best: Math.max(n, prevBest === null ? 0 : prevBest), games: (old && Number.isInteger(old.games) ? old.games : 0) + 1, last: today, streak};
+  store.set(STATS_KEY, st);
+  return {prevBest, best: st.best, streak};
+}
 let round = null, screen = 'start', timer = null, certName = '', shownAt = 0;
 let certPhoto = null;   // the cropped round photo for the certificate. Lives only in memory, never saved or sent.
 
@@ -164,15 +218,41 @@ const still = () => !C.animations || matchMedia('(prefers-reduced-motion: reduce
 const crownSvg = cls => `<svg viewBox="0 0 30 22" class="${cls}" aria-hidden="true"><path d="${CROWN}"/></svg>`;
 const bigCrown = `<svg class="big" viewBox="0 0 30 22" aria-hidden="true"><path d="${CROWN}"/></svg>`;
 const logoPlate = '<div class="plate"><img src="assets/logo.png" width="600" height="' + (window.LOGO_HEIGHT || 348) + '" alt="מסביב לעולם עם ישראל חיות וטבע" onerror="this.parentNode.hidden=true"></div>';
-const rankOf = (n, total) => {
-  for (let i = RANK_NAMES.length - 1; i >= 0; i--) if (n >= Math.ceil(RANK_FROM[i] * total - 1e-9)) return RANK_NAMES[i];
-  return RANK_NAMES[0];
+const rankIndex = (n, total) => {
+  for (let i = RANK_NAMES.length - 1; i >= 0; i--) if (n >= Math.ceil(RANK_FROM[i] * total - 1e-9)) return i;
+  return 0;
 };
+const rankOf = (n, total) => (gender === 'f' && C.kingQueenChoice ? RANK_NAMES_F : RANK_NAMES)[rankIndex(n, total)];
 const tooSoon = () => performance.now() - shownAt < 350;
 
-function shuffle(a){
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+function shuffle(a, r){
+  r = r || Math.random;
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
+}
+// A small seeded random generator (mulberry32). The same seed always gives the same riddles in the same order, which is what the challenge link needs.
+function rng(seed){
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const seedId = seed => (seed >>> 0).toString(36);
+// The challenge link: ?c=<game id>&s=<friend's score>. Only letters and digits are accepted; the score is numbers only and kept between 0 and the number of riddles.
+function parseChallenge(){
+  if (!C.challengeLink) return null;
+  let q; try { q = new URLSearchParams(location.search); } catch (e) { return null; }
+  const id = q.get('c');
+  if (!id || !/^[0-9a-z]{1,7}$/.test(id)) return null;
+  const seed = parseInt(id, 36);
+  if (!(seed >= 0 && seed <= 4294967295)) return null;
+  const s = q.get('s');
+  const score = s !== null && /^[0-9]{1,3}$/.test(s) ? Math.min(Number(s), C.questionsPerGame) : null;
+  return {id, seed, score, used: false};
+}
+let challenge = parseChallenge();
+if (challenge) ping('challenge_open');
+function challengeUrl(id, n){
+  const base = C.siteUrl.replace(/\/?$/, '/') + 'quiz.html';
+  return base + '?c=' + encodeURIComponent(id) + '&s=' + encodeURIComponent(String(n));
 }
 // How hard each question is: 1 easy, 3 hard, everything else 2. This is the reviewers' opinion (review 6, 6/12), not a measurement.
 const EASY = 'q01 q02 q09 q10 q11 q14 q19 q21 q22 n08 n09 n17 n24 n36 n38 n39 n41'.split(' ');
@@ -186,11 +266,10 @@ function levelPlan(g, G){
   return [easy, 5 - easy - hard, hard];
 }
 // Draws one game: new questions first, no topic more than a fifth of the game, and the difficulty rises from gate to gate.
-function draw(total){
-  const last = store.get('melech-last');
-  const seen = new Set(Array.isArray(last) ? last : []);   // a broken saved value is ignored
+function drawSeeded(total, seed){
+  const r = rng(seed);
   const pools = {1: [], 2: [], 3: []};
-  shuffle(QUIZ.slice()).sort((a, b) => seen.has(a.id) - seen.has(b.id)).forEach(q => pools[levelOf(q)].push(q));
+  shuffle(QUIZ.slice(), r).forEach(q => pools[levelOf(q)].push(q));
   const cap = Math.ceil(total / 5), used = {}, G = total / 5, picked = [];
   const near = {1: [1, 2, 3], 2: [2, 1, 3], 3: [3, 2, 1]};
   const take = lv => {
@@ -204,13 +283,26 @@ function draw(total){
   for (let g = 0; g < G; g++) {
     const plan = levelPlan(g, G), gate = [];
     plan.forEach((n, i) => { for (let k = 0; k < n; k++) { const q = take(i + 1); if (q) gate.push(q); } });
-    shuffle(gate);
+    shuffle(gate, r);
     if (g === 0) gate.sort((a, b) => levelOf(a) - levelOf(b));   // the first gate starts with the easiest, never a hard one first
     if (g === G - 1) { const hi = gate.reduce((m, q, i) => levelOf(q) >= levelOf(gate[m]) ? i : m, 0); gate.push(gate.splice(hi, 1)[0]); }
     picked.push(...gate);
   }
-  store.set('melech-last', picked.map(q => q.id));
-  return picked.map(q => ({q, order: C.shuffleAnswers ? shuffle([0,1,2,3]) : [0,1,2,3]}));
+  return picked.map(q => ({q, order: C.shuffleAnswers ? shuffle([0,1,2,3], r) : [0,1,2,3]}));
+}
+// A normal game: several seeds are tried and the one with the fewest riddles from the last game wins, so a new game feels new.
+// The result still depends on one seed only, so the challenge link reproduces exactly this game.
+function draw(total){
+  const last = store.get('melech-last');
+  const seen = new Set(Array.isArray(last) ? last : []);   // a broken saved value is ignored
+  let best = null;
+  for (let i = 0; i < 12; i++) {
+    const seed = Math.floor(Math.random() * 4294967296) >>> 0, list = drawSeeded(total, seed);
+    const repeats = list.filter(x => seen.has(x.q.id)).length;
+    if (!best || repeats < best.repeats) best = {seed, list, repeats};
+    if (!repeats) break;
+  }
+  return best;
 }
 
 function stopTimer(){ clearTimeout(timer); timer = null; }
@@ -226,16 +318,34 @@ function show(name, html){
   if (h && name !== 'start') { h.tabIndex = -1; h.focus({preventScroll:true}); }
 }
 
+function bannerHtml(){
+  if (!challenge || challenge.used) return '';
+  return challenge.score === null
+    ? '<div class="banner" role="note">חבר שלח לכם אתגר!<small>אותן חידות, באותו סדר. מוכנים?</small></div>'
+    : `<div class="banner" role="note"><span style="white-space:nowrap">חבר קיבל ${challenge.score} מתוך ${C.questionsPerGame}.</span> <span style="white-space:nowrap">עוברים אותו?</span><small>אותן חידות, באותו סדר.</small></div>`;
+}
 function showStart(){
   round = null; certPhoto = null;
+  const stats = readStats();
   show('start', `<section class="start">
     ${logoPlate}
     <h1>${esc(C.title)}</h1><h2>${esc(C.subtitle)}</h2>
-    <p>${C.questionsPerGame} חידות על בעלי חיים, ובכל משחק תמהיל אחר.<br>אחרי כל תשובה נפתח הסבר.</p>
-    <button type="button" class="go" id="begin">מתחילים</button>
+    ${bannerHtml()}
+    <p>${C.questionsPerGame} חידות. תמונה, ארבע תשובות, ועובדה קטנה על החיה.${C.didYouKnow ? ' מדי פעם יש גם ״הידעת?״.' : ''} מוכנים?</p>
+    ${C.kingQueenChoice ? `<h3 class="pick-title">מי משחק?</h3>
+    <div class="who who2" role="group" aria-label="מי משחק">
+      <button type="button" data-g="m" aria-pressed="${gender === 'm'}">אני מלך</button>
+      <button type="button" data-g="f" aria-pressed="${gender === 'f'}">אני מלכה</button>
+    </div>` : ''}
+    ${stats ? `<p class="best">השיא שלכם: ${stats.best} מתוך ${stats.total}</p>` : ''}
+    <button type="button" class="go" id="begin" style="margin-top:20px">${challenge && !challenge.used ? 'מתחילים באתגר' : 'מתחילים'}</button>
     <a class="homelink" href="index.html">לדף הבית</a>
     ${promoHtml()}
   </section>`);
+  $$('.who2 button').forEach(b => b.onclick = () => {
+    gender = b.dataset.g;
+    $$('.who2 button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  });
   $('#begin').onclick = begin;
 }
 // The back button of the phone in the middle of a game asks first, so one wrong touch does not lose the game.
@@ -255,7 +365,18 @@ function begin(){
   armBack();
   const total = C.questionsPerGame;
   certPhoto = null;   // a photo for the certificate never survives into the next game
-  round = {list: draw(total), total, gates: gatesFor(total), at: 0, marks: []};
+  let game, versus = null;
+  if (challenge && !challenge.used) {
+    // the friend's game: same seed, so the same riddles in the same order. Used once; "another game" afterwards is a normal game.
+    challenge.used = true; versus = challenge.score;
+    game = {seed: challenge.seed, list: drawSeeded(total, challenge.seed)};
+    store.set('melech-last', game.list.map(x => x.q.id));
+  } else {
+    game = draw(total);
+    store.set('melech-last', game.list.map(x => x.q.id));
+  }
+  round = {list: game.list, seed: game.seed, id: seedId(game.seed), versus, total, gates: gatesFor(total), at: 0, marks: []};
+  ping('start');
   showQuestion();
 }
 function progress(){
@@ -267,6 +388,8 @@ function progress(){
 const photos = new Map();   // id -> {state:'wait'|'yes'|'no', src, w, h, done: Promise}
 function probePhoto(id){
   if (!C.lookForPhotos || photos.has(id)) return photos.get(id);
+  // v9: only ids listed in REAL_PHOTOS (pictures.js) are looked up, so no request ends in "not found"
+  if (Array.isArray(window.REAL_PHOTOS) && !window.REAL_PHOTOS.includes(id)) { const none = {state: 'no'}; none.done = Promise.resolve(none); photos.set(id, none); return none; }
   const rec = {state: 'wait', src: 'assets/photos/' + id + '.jpg'};
   rec.done = new Promise(res => {
     const im = new Image();
@@ -318,7 +441,7 @@ function guardPictures(q){
   });
 }
 function factBlock(q, ok){
-  const scene = SCENES[q.id];
+  const scene = C.cartoonScenes ? SCENES[q.id] : null;
   return `<div class="why"><p class="fact">${esc(q.fact)}</p>
     ${q.extra ? `<p class="more">${esc(q.extra)}</p><p class="source">${esc(q.source)}</p>` : ''}</div>
     ${scene ? `<div class="stage${ok ? '' : ' calm'}">${scene.svg}</div>` : ''}`;   // a wrong answer gets the drawing standing still
@@ -371,6 +494,62 @@ function cheer(anchor){
   }
   document.body.appendChild(layer);
   setTimeout(() => layer.parentNode && layer.parentNode.removeChild(layer), 1700);
+}
+// End-of-game celebration (setting celebrateEnd): fireworks and falling confetti over the end screen, no sound.
+// The colours change from wave to wave (warm, cool, pink and lime, rainbow). Everything lives in fixed layers that ignore
+// touches and are removed by themselves, so no button is ever blocked. Off for reduced motion and when animations are off.
+const PARTY_PALETTES = [
+  ['#ffd76a', '#ff9f68', '#ff5e5e', '#fff6e0'],
+  ['#7fd1ff', '#5b8cff', '#b48cff', '#e8f6ff'],
+  ['#ff7eb6', '#8fe388', '#ffe14d', '#ffffff'],
+  ['#ff5e5e', '#ffd76a', '#8fe388', '#7fd1ff', '#b48cff', '#ff7eb6']
+];
+function celebrateEnd(){
+  if (!C.celebrateEnd || still()) return;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const kill = (el, ms) => setTimeout(() => el.parentNode && el.parentNode.removeChild(el), ms);
+  const k = Math.min(1, innerWidth / 440);
+  PARTY_PALETTES.forEach((pal, wave) => {
+    // confetti: one layer per wave, falling from the top
+    setTimeout(() => {
+      const layer = document.createElement('div');
+      layer.className = 'fxlayer party'; layer.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < 38; i++) {
+        const u = document.createElement('u');
+        u.style.left = rnd(0, 100).toFixed(1) + '%';
+        u.style.setProperty('--c', pal[i % pal.length]);
+        u.style.setProperty('--sw', Math.round(rnd(-70, 70)) + 'px');
+        u.style.setProperty('--r2', Math.round(rnd(-720, 720)) + 'deg');
+        u.style.setProperty('--w', Math.round(rnd(7, 12)) + 'px');
+        u.style.animationDuration = rnd(2.6, 4.4).toFixed(2) + 's';
+        u.style.animationDelay = rnd(0, 1.2).toFixed(2) + 's';
+        layer.appendChild(u);
+      }
+      document.body.appendChild(layer); kill(layer, 6200);
+    }, wave * 1700);
+    // fireworks: two bursts per wave in the upper part of the screen, each in the wave's colours
+    [0, 1].forEach(j => setTimeout(() => {
+      const layer = document.createElement('div');
+      layer.className = 'fxlayer party'; layer.setAttribute('aria-hidden', 'true');
+      layer.style.setProperty('--x', Math.round(rnd(.18, .82) * innerWidth) + 'px');
+      layer.style.setProperty('--y', Math.round(rnd(.14, .42) * innerHeight) + 'px');
+      const ring = document.createElement('i'); ring.className = 'ring'; ring.style.borderColor = pal[0]; layer.appendChild(ring);
+      const N = 34;
+      for (let i = 0; i < N; i++) {
+        const a = (i / N) * Math.PI * 2 + rnd(0, .3), d = rnd(70, 150) * k;
+        const b = document.createElement('b');
+        if (i % 3 === 0) b.className = 'star';
+        b.style.setProperty('--dx', Math.round(Math.cos(a) * d) + 'px');
+        b.style.setProperty('--dy', Math.round(Math.sin(a) * d) + 'px');
+        b.style.setProperty('--z', rnd(8, 15).toFixed(1) + 'px');
+        b.style.setProperty('--r', Math.round(rnd(-270, 270)) + 'deg');
+        b.style.setProperty('--c', pal[i % pal.length]);
+        b.style.setProperty('--t', Math.round(rnd(0, 90)) + 'ms');
+        layer.appendChild(b);
+      }
+      document.body.appendChild(layer); kill(layer, 1800);
+    }, wave * 1700 + j * 650));
+  });
 }
 // Picture answers: in a riddle whose four options are four different animals, each option is a picture button
 // (assets/ai/<card>.jpg when aiPictures is on, else assets/cards/<card>.svg; the list PICTURE_OPTIONS in pictures.js) instead of a written name.
@@ -447,7 +626,7 @@ function answer(pick){
     const crown = $$('.crowns svg')[round.at % 5];
     if (crown) crown.classList.add('fresh');
   }
-  const s = SCENES[q.id];
+  const s = C.cartoonScenes ? SCENES[q.id] : null;
   if (s && s.run) s.run(still() || !ok);
   shownAt = performance.now();
   $('#next').onclick = () => { if (!tooSoon()) forward(); };
@@ -462,8 +641,9 @@ function answer(pick){
   if (party) requestAnimationFrame(() => requestAnimationFrame(() => cheer(verdict)));
 }
 // A picture card sits after riddles 2, 6, 10, 14 and 18 (every C.interludeEvery). "הידעת?" is after 3, 7, 11, 15 and 19, so they never meet.
-// After riddle 10 the gate comes first and the card right after it. The four fields rotate: shows, trips, clubs, lectures, trips.
-const IL_FIELDS = ['shows', 'trips', 'clubs', 'lectures', 'trips'];
+// After riddle 10 the gate comes first and the card right after it. The five fields come in this order: general, shows, clubs, trips, lectures (see interludes.js).
+const IL_FIELDS = ['general', 'shows', 'clubs', 'trips', 'lectures'];
+const IL_KEY = 'melech-il-last';
 const ilList = () => (Array.isArray(window.INTERLUDES) ? window.INTERLUDES : []).filter(x => x && x.file && x.text);
 function interludeDue(){
   if (!C.interludes || !ilList().length) return false;
@@ -481,18 +661,24 @@ function forward(){
 function showInterlude(){
   const all = ilList(), used = round.il || (round.il = []), n = used.length;
   const field = IL_FIELDS[n % IL_FIELDS.length];
-  let pool = all.filter(x => x.field === field && !used.includes(x));
-  if (!pool.length) pool = all.filter(x => !used.includes(x));
+  // Never the same photo twice in one game (by file name), and, when there is another choice, not the photos of the previous game on this device (localStorage, never sent).
+  if (!n) round.ilPrev = Array.isArray(store.get(IL_KEY)) ? store.get(IL_KEY) : [];
+  const seen = x => used.some(u => u.file === x.file), notLast = x => !(round.ilPrev || []).includes(x.file);
+  let pool = all.filter(x => x.field === field && !seen(x));
+  if (pool.some(notLast)) pool = pool.filter(notLast);
+  if (!pool.length) pool = all.filter(x => !seen(x));
   if (!pool.length) return false;
   const it = pool[Math.floor(Math.random() * pool.length)];
   used.push(it);
+  store.set(IL_KEY, used.map(x => x.file));
   const f = it.field === 'trips' ? 'africa' : (it.field in MSG ? it.field : 'business');
+  const w = it.w || 1000, h = it.h || 750, tall = !!(it.w && it.h && Math.abs(it.w / it.h - 4 / 3) > .05);   // a photo that is not 4:3 is shown whole, never cropped
   show('interlude', `<section class="interlude" aria-label="תמונה ושורה קטנה">
-    <figure class="ilpic"><img src="assets/interlude/${esc(it.file)}" alt="${esc(it.alt || '')}" width="1000" height="750" onerror="this.parentNode.hidden=true">
+    <figure class="ilpic${tall ? ' tall' : ''}"><img src="assets/interlude/${esc(it.file)}" alt="${esc(it.alt || '')}" width="${w}" height="${h}" onerror="this.parentNode.hidden=true">
       ${it.credit ? `<figcaption class="credit">${esc(it.credit)}</figcaption>` : ''}</figure>
     <p class="illine">${esc(it.text)}</p>
     <div class="ilbtns"><button type="button" class="go" id="next">המשך</button>
-      <a class="plain ilwa" ${OUT} href="${esc(waToUs(MSG[f]))}">לפרטים בוואטסאפ</a></div>
+      ${C.interludeWhatsappLink ? `<a class="plain ilwa" ${OUT} href="${esc(waToUs(MSG[f]))}">לפרטים בוואטסאפ</a>` : ''}</div>
   </section>`);
   $('#next').onclick = () => { if (!tooSoon()) forward(); };
   return true;
@@ -514,42 +700,77 @@ function showGate(){
   $('#next').onclick = () => { if (!tooSoon()) forward(); };
 }
 
-// What a friend reads. Friendly, an invitation and never a dare.
+// What a friend reads. Warm, an invitation and never a dare. With the challenge link on, the link opens the very same riddles.
+// A low score (lowScoreMax in config.js, counted out of 20 and scaled for 25 or 30 riddles) is shared as a friendly challenge instead of the proud "I got the title" text.
+const isLowScore = (n, total) => C.lowScoreMax > 0 && n <= Math.round(C.lowScoreMax * total / 20);
+const lowText = (n, total) => `קיבלתי ${n} מתוך ${total} בחידון החיות. בוא תנצח אותי!`;
+const challengeText = (n, total) => isLowScore(n, total) ? lowText(n, total) : `קיבלתי תעודת ${rankOf(n, total)} בחידון החיות: ${n} מתוך ${total}. מי יעבור אותי?`;
 function resultText(who, n, total){
+  const base = challengeText(n, total);
   const first = {
-    friend: `קיבלתי ${n} מתוך ${total} בחידון ${C.title}, דרגת ${rankOf(n, total)}. בואו לנסות, זה כיף!`,
-    family: `משפחה, שיחקתי בחידון על חיות וקיבלתי ${n} מתוך ${total}. בואו לשחק גם!`,
-    parents: `אבא, אמא, שיחקתי בחידון חיות מגניב וקיבלתי ${n} מתוך ${total}. בואו לנסות גם!`
+    friend: base,
+    family: 'משפחה, ' + base,
+    parents: isLowScore(n, total) ? `אבא, אמא, קיבלתי ${n} מתוך ${total} בחידון החיות. בואו תנצחו אותי!` : `אבא, אמא, קיבלתי תעודת ${rankOf(n, total)} בחידון החיות: ${n} מתוך ${total}. בואו לנסות לעבור אותי!`
   }[who];
-  return first + shareTail(who !== 'parents' && C.askParentsLine);
+  const link = C.challengeLink && round && round.id ? challengeUrl(round.id, n) : null;
+  return first + shareTail(who !== 'parents' && C.askParentsLine, link, link ? 'אותן חידות, אותו סדר:' : '');
 }
-const encourage = (n, total) => {
-  const r = n / total;
-  return r >= .85 ? 'מדהים! אתם באמת מומחים לחיות.' : r >= .7 ? 'כל הכבוד, ידע מרשים!'
-    : r >= .4 ? 'יפה מאוד! בפעם הבאה תעלו עוד דרגה.' : 'התחלה טובה! למדתם כמה דברים חדשים. בפעם הבאה אפשר לעלות דרגה.';
-};
+const RANK_LINES = [
+  'התחלה מצוינת! כל חיה חדשה שלמדתם היא צעד לכתר.',
+  'יפה מאוד! הסוואנה בידיים טובות.',
+  'כל הכבוד! עוד קצת והממלכה כולה שלכם.',
+  'מרשים! אתם קרובים מאוד לכתר.',
+  'מדהים! הכתר שלכם.'
+];
+function encourage(n, total){
+  const i = rankIndex(n, total), need = Math.ceil(RANK_FROM[4] * total - 1e-9) - n;
+  let more = '';
+  if (need > 0) more = ' ' + (need === 1 ? 'עוד חידה אחת' : need === 2 ? 'עוד שתי חידות' : 'עוד ' + need + ' חידות') + ' והכתר שלכם. רוצים לנסות שוב, עם חידות חדשות?';
+  return RANK_LINES[i] + more;
+}
+function versusLine(n){
+  if (!round || round.versus === null || round.versus === undefined) return '';
+  const f = round.versus;
+  return n > f ? `עברתם את החבר! ${n} מול ${f}.` : n === f ? `תיקו עם החבר, שניכם ${n}.` : `החבר קיבל ${f}, אתם ${n}. עוד משחק ואתם עוקפים.`;
+}
+function bestLine(rec){
+  if (!rec) return '';
+  const bits = [];
+  if (rec.prevBest !== null && rec.best > rec.prevBest) bits.push(`שיא חדש: ${rec.best}!`);
+  else bits.push(`השיא שלכם: ${rec.best} מתוך ${round.total}.`);
+  if (rec.streak >= 2) bits.push(`${rec.streak} ימים ברצף. הכתר מחכה לכם.`);
+  return `<p class="best">${bits.join(' ')}</p>`;
+}
+const certShareText = (n, total) => challengeText(n, total) + (C.shareIncludeSiteLink
+  ? '\n' + (C.challengeLink && round && round.id ? challengeUrl(round.id, n) : C.siteUrl) : '');
 
 function showEnd(){
   const n = round.marks.filter(Boolean).length, total = round.total, rank = rankOf(n, total);
   const photoUi = C.showCertificate && C.certificatePhoto;
+  const rec = recordGame(n, total);
+  ping('finish');
+  celebrateEnd();
+  const vs = versusLine(n);
   show('end', `<section class="end">
     ${bigCrown}
-    <h1>סיימתם את החידון!</h1>
+    <h1>וואו, כל הכבוד! סיימתם בדרגת ${rank}!</h1>
+    ${C.showCertificate ? `<p class="endhint">כתבו שם${photoUi ? ', הוסיפו תמונה' : ''} וקבלו תעודה אישית לשיתוף עם החברים.</p>` : ''}
     <p class="score">עניתם נכון על ${n} מתוך ${total}</p>
     <div class="rank">דרגת ${rank}</div>
+    ${vs ? `<p class="versus">${esc(vs)}</p>` : ''}
     <p class="cheerline">${encourage(n, total)}</p>
+    ${bestLine(rec)}
     <div class="block">
       <button type="button" class="go" id="again">עוד משחק, חידות אחרות</button>
     </div>
 
     ${C.showCertificate ? `<div class="block certblock">
       <h2>התעודה שלכם</h2>
-      <div class="field"><label for="who-name">שם לתעודה (לא חובה, לא נשמר ולא נשלח)</label><input id="who-name" maxlength="22" autocomplete="off"></div>
+      <div class="field"><label for="who-name">שם פרטי לתעודה (לא חובה, לא נשמר ולא נשלח)</label><input id="who-name" maxlength="22" autocomplete="off"></div>
       ${photoUi ? `<button type="button" class="plain" id="addphoto" aria-expanded="false" aria-controls="photopanel">הוסף תמונה לתעודה</button>
       <div class="photopanel" id="photopanel" hidden>
         <h3>תמונה לתעודה</h3>
         <p class="notice">התמונה נשארת רק במכשיר שלך ולא נשלחת לשום מקום.</p>
-        <p class="small">ילדים: בקשו מאבא או אמא לעזור.</p>
         <input type="file" id="pickfile" accept="image/*" hidden>
         <input type="file" id="snapfile" accept="image/*" capture="user" hidden>
         <div class="row"><button type="button" class="go" id="pick">בחירת תמונה מהמכשיר</button><button type="button" class="go" id="snap">צילום עכשיו</button></div>
@@ -565,11 +786,29 @@ function showEnd(){
       </div>` : ''}
       <img class="certimg" id="certimg" alt="תעודה: ${n} מתוך ${total}, דרגת ${rank}">
       <a class="go" id="savecert" download="melech-hachayot.png">שמירת התעודה</a>
-      ${C.certificateImageShare ? `<button type="button" class="go sharecert" id="sharecert">שיתוף התעודה לסטטוס</button>
-      <p class="msg" id="sharecertmsg" role="status"></p>` : ''}
+      ${C.certificateImageShare ? `<button type="button" class="go sharecert" id="sharecert">שיתוף התעודה לסטטוס</button>` : ''}
+      <p class="msg" id="sharecertmsg" role="status"></p>
+      <button type="button" class="plain" id="copycert">העתקת ההודעה והקישור</button>
       <button type="button" class="plain" id="printcert">הדפסת התעודה</button>
       <p class="small">אם הכפתור לא שומר: לחיצה ארוכה על התעודה, ושמירה.</p>
     </div>` : ''}
+
+    ${C.challengeLink ? `<div class="challengeblock" id="challengeblock">
+      <h2>מאתגרים חבר?</h2>
+      <p>החבר מקבל את אותן חידות, באותו סדר. נראה מי יענה נכון על יותר.</p>
+      <a class="go" id="chsend" ${OUT}>שולחים אתגר לחבר</a>
+      <button type="button" class="plain" id="chcopy">העתקת קישור האתגר</button>
+      <p class="msg" id="chmsg" role="status"></p>
+    </div>` : ''}
+
+    ${C.endCard ? `<aside class="card endcard" id="endcard" aria-label="הפנייה לעסק">
+      <h2>רוצים שישראל יביא את החיות אליכם?</h2>
+      <p>ההודעה כבר כתובה. אתם שולחים אותה בעצמכם.</p>
+      <a class="go" ${OUT} href="${esc(waToUs(MSG.endClubs))}">חוג חיות לכיתה או לקבוצה</a>
+      <a class="go" ${OUT} href="${esc(waToUs(MSG.endShows))}">הפעלה, הרצאה או יום הולדת</a>
+      <a class="go" ${OUT} href="${esc(waToUs(MSG.endAfrica))}">טיול כשר לאפריקה</a>
+      <button type="button" class="notnow" id="notnow">לא עכשיו</button>
+    </aside>` : ''}
 
     <div class="block">
       <h2>למי שולחים?</h2>
@@ -585,11 +824,8 @@ function showEnd(){
 
     <div class="block">
       ${keepHtml()}
-      ${C.showYoutubeLine ? '<p class="tube">עוד חיות ביוטיוב: חפשו ״ישראל חיות וטבע״</p>' : ''}
+      ${C.showYoutubeLine && C.youtubeUrl ? `<p class="tube"><a ${OUT} href="${esc(C.youtubeUrl)}">עוד סרטונים על חיות, ביוטיוב של ישראל חיות וטבע</a></p>` : ''}
     </div>
-
-    ${C.showPromoCards ? `<aside class="card promo"><h3>טיולים לאפריקה עם הרצאות</h3><p>הורים, לפרטים:</p><p class="tel">${phoneHtml()}</p>
-      <a class="go" ${OUT} href="${esc(waToUs(MSG.africa))}">לפרטים בוואטסאפ</a></aside>` : ''}
 
     <div class="block">
       <a class="homelink" href="index.html">לדף הבית</a>
@@ -608,6 +844,13 @@ function showEnd(){
   });
   if (C.showBookletGift) wireGift(MSG.giftPlayed);
   $('#again').onclick = () => { if (!tooSoon()) begin(); };
+  if (C.challengeLink) {
+    const url = challengeUrl(round.id, n), text = challengeText(n, total) + '\nאותן חידות, אותו סדר:\n' + url;
+    $('#chsend').href = waShare(text);
+    $('#chsend').onclick = () => ping('challenge_sent');
+    $('#chcopy').onclick = async () => { $('#chmsg').textContent = await copyString(text) ? 'הועתק. עכשיו אפשר להדביק בוואטסאפ' : 'לא הצלחתי להעתיק. אפשר לשלוח בכפתור למעלה'; };
+  }
+  if (C.endCard) $('#notnow').onclick = () => { $('#endcard').hidden = true; };
 
   if (!C.showCertificate) return;
   const input = $('#who-name'); input.value = certName;
@@ -627,7 +870,8 @@ function showEnd(){
   let wait = null;
   input.oninput = () => { certName = input.value; clearTimeout(wait); wait = setTimeout(paint, 250); };
   $('#printcert').onclick = printCertificate;
-  if (C.certificateImageShare) $('#sharecert').onclick = shareCertificateImage;
+  if (C.certificateImageShare) $('#sharecert').onclick = () => shareCertificateImage(n, total);
+  $('#copycert').onclick = async () => { const m = $('#sharecertmsg'); const ok = await copyString(certShareText(n, total)); if (m) m.textContent = ok ? 'ההודעה והקישור הועתקו. מדביקים בוואטסאפ.' : 'לא הצלחתי להעתיק.'; };
   if (photoUi) wirePhoto(paint);
   paint();
 }
@@ -641,14 +885,14 @@ function dataUrlToBlob(url){
   for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
   return new Blob([arr], {type: m[1]});
 }
-async function shareCertificateImage(){
+async function shareCertificateImage(n, total){
   const msg = $('#sharecertmsg'), src = $('#certimg') && $('#certimg').src;
   const say = t => { if (msg) msg.textContent = t; };
   if (!src || src.indexOf('data:') !== 0) { say('התעודה עוד לא מוכנה. נסו שוב בעוד רגע.'); return; }
   let file;
   try { file = new File([dataUrlToBlob(src)], 'melech-hachayot.png', {type: 'image/png'}); }
   catch (e) { say('לא הצלחתי להכין את הקובץ. אפשר ללחוץ לחיצה ארוכה על התעודה ולשמור.'); return; }
-  const text = 'קיבלתי תעודה בחידון ' + C.title + '. בואו לשחק' + (C.shareIncludeSiteLink ? ':\n' + C.siteUrl : '.');
+  const text = certShareText(n, total);   // the message with the challenge link; WhatsApp ignores a separate link next to files, so the link is inside the text
   if (navigator.canShare && navigator.share) {
     let can = false;
     try { can = navigator.canShare({files: [file]}); } catch (e) {}
@@ -660,7 +904,9 @@ async function shareCertificateImage(){
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = 'melech-hachayot.png';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  say('התעודה נשמרה במכשיר. עכשיו מוסיפים אותה לסטטוס בוואטסאפ מהגלריה.');
+  // this browser cannot share a file: the picture was saved and the message with the link is copied, so both can be pasted into WhatsApp
+  const copied = await copyString(text);
+  say(copied ? 'התעודה נשמרה במכשיר וההודעה עם הקישור הועתקה. מוסיפים את התעודה מהגלריה ומדביקים את ההודעה.' : 'התעודה נשמרה במכשיר. אפשר גם ללחוץ על ״העתקת ההודעה והקישור״.');
 }
 
 // Printing: only the certificate is printed. The page sets body.printing-cert and the print style hides everything else.
@@ -794,7 +1040,7 @@ function loadLogo(){
   if (logoImg) return Promise.resolve(logoImg);
   const script = new Promise(res => {
     if (window.LOGO_DATA) return res();
-    const s = document.createElement('script'); s.src = 'logo-data.js?v=6'; s.onload = s.onerror = () => res(); document.head.appendChild(s);
+    const s = document.createElement('script'); s.src = 'logo-data.js?v=9'; s.onload = s.onerror = () => res(); document.head.appendChild(s);
   });
   return script.then(() => new Promise((res, rej) => {
     const im = new Image();
@@ -885,7 +1131,7 @@ async function certificate(name, marks, rank, photo){
     badge(540, 884, 1);
   }
 
-  write('דרגת ' + rank, 540, 1160, 80, '#ffd76a', 'FrankRuhl', 700, 'center', 940);
+  write(rank, 540, 1160, 92, '#ffd76a', 'FrankRuhl', 700, 'center', 940);
 
   const step = Math.min(48, 960 / total);
   marks.forEach((ok, i) => {
@@ -909,7 +1155,6 @@ async function certificate(name, marks, rank, photo){
     while (size > 22 && g.measureText(link).width > 940) { size -= 2; g.font = `700 ${size}px Heebo`; }
     g.fillText(link, 540, 1398);
   }
-  write('ילדים: דרך אבא או אמא', 540, link ? 1434 : 1420, 28, 'rgba(255,255,255,.8)');
   return c.toDataURL('image/png');
 }
 
