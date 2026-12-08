@@ -112,8 +112,8 @@ function wireShare(textOf){
   return fill;
 }
 
-const giftHtml = () => `<h2>הורים, מתנה לחנוכה</h2>
-  <p>חוברת חנוכה להדפסה. שלחו לי הודעה בוואטסאפ ואשלח לכם.</p>
+const giftHtml = () => `<h2>הורים, חוברת חנוכה במתנה</h2>
+  <p>חוברת להדפסה לימי החנוכה. שלחו לי הודעה בוואטסאפ, ואשלח לכם אותה.</p>
   <label class="tick"><input type="checkbox" id="consent" autocomplete="off"><span>אני מבוגר, ואשמח לקבל גם עדכונים. להפסקה בכל זמן: ״הסר״.</span></label>
   <a class="go" id="giftlink" ${OUT}>לקבלת החוברת בוואטסאפ</a>
   <p class="small">ההודעה נפתחת אצלכם, ואתם שולחים אותה בעצמכם.</p>
@@ -129,11 +129,11 @@ function vcardHref(){
   const card = ['BEGIN:VCARD','VERSION:3.0','N:;ישראל חיות וטבע;;;','FN:ישראל חיות וטבע','ORG:ישראל חיות וטבע','TEL;TYPE=CELL:+' + C.phoneIntl,'END:VCARD',''].join('\r\n');
   return 'data:text/vcard;charset=utf-8,' + encodeURIComponent(card);
 }
-const keepHtml = () => `<p class="keep">שמרו את המספר: ישראל חיות וטבע<span class="tel">${phoneHtml()}</span></p>
+const keepHtml = () => `<p class="keep">שמרו את המספר של ישראל חיות וטבע<span class="tel">${phoneHtml()}</span></p>
   ${C.showContactButton ? `<a class="plain" id="addcontact" download="israel-chayot-vateva.vcf" href="${esc(vcardHref())}">הוספה לאנשי הקשר</a>` : ''}`;
 
 // A light line at the bottom: the four fields and the phone. Never a button, so it is not pushy. promoFooter:false hides it everywhere.
-const promoHtml = () => C.promoFooter ? `<p class="promoline">חוגים · הרצאות · הפעלות · טיולים<span class="tel">${phoneHtml()}</span></p>` : '';
+const promoHtml = () => C.promoFooter ? `<p class="promoline">חוגי חיות · הפעלות · הרצאות · טיולים לאפריקה<span class="tel">${phoneHtml()}</span></p>` : '';
 
 function applyTexts(){
   for (const k of ['title','subtitle','hook','headline']) $$(`[data-text="${k}"]`).forEach(el => el.textContent = C[k]);
@@ -148,11 +148,11 @@ function landing(){
   if (C.showBookletGift) { gift.innerHTML = giftHtml(); gift.hidden = false; wireGift(MSG.gift); }
   if (C.showLandingShare) {
     $('#sharebody').innerHTML = shareHtml(); share.hidden = false;
-    wireShare(() => C.headline + ' ' + C.questionsPerGame + ' חידות על חיות אמיתיות, ובסוף תעודה. בואו לנסות!' + shareTail(C.askParentsLine));
+    wireShare(() => C.headline + ' ' + C.questionsPerGame + ' חידות על חיות, עם תמונה והסבר, ובסוף תעודה. בואו לנסות!' + shareTail(C.askParentsLine));
   }
   keep.innerHTML = keepHtml();
   const pl = $('#promoline');
-  if (pl) { pl.innerHTML = C.promoFooter ? 'חוגים · הרצאות · הפעלות · טיולים<span class="tel">' + phoneHtml() + '</span>' : ''; pl.hidden = !C.promoFooter; }
+  if (pl) { pl.innerHTML = C.promoFooter ? 'חוגי חיות · הפעלות · הרצאות · טיולים לאפריקה<span class="tel">' + phoneHtml() + '</span>' : ''; pl.hidden = !C.promoFooter; }
 }
 
 applyTexts();
@@ -176,7 +176,7 @@ const GATE_LADDERS = {
   6: ['שער הגור','שער השועל','שער הנמר','שער האריה','שער הנשר','שער הכתר']
 };
 const gatesFor = total => GATE_LADDERS[total / 5] || GATE_LADDERS[4];
-const ADS = ['חוגי חיות, הפעלות ופינות ליטוף', 'מופעים והפעלות עם חיות', 'הרצאות על בעלי חיים'];
+const ADS = ['חוג חיות לכיתה או לקבוצה', 'הפעלה ופינת ליטוף עם חיות אמיתיות', 'הרצאה על בעלי חיים, לילדים ולמבוגרים'];
 const QUIZ = window.QUIZ;
 const SCENES = window.SCENES || {};
 if (!Array.isArray(QUIZ) || QUIZ.length < C.questionsPerGame) {
@@ -647,14 +647,14 @@ function showGate(){
 // What a friend reads. Warm, an invitation and never a dare. With the challenge link on, the link opens the very same riddles.
 // A low score (lowScoreMax in config.js, counted out of 20 and scaled for 25 or 30 riddles) is shared as a friendly challenge instead of the proud "I got the title" text.
 const isLowScore = (n, total) => C.lowScoreMax > 0 && n <= Math.round(C.lowScoreMax * total / 20);
-const lowText = (n, total) => `קיבלתי ${n} מתוך ${total} במשחק החיות, בוא תנצח אותי!`;
-const challengeText = (n, total) => isLowScore(n, total) ? lowText(n, total) : `קיבלתי תעודת ${rankOf(n, total)} במשחק החיות: ${n} מתוך ${total}. מי יעבור אותי?`;
+const lowText = (n, total) => `קיבלתי ${n} מתוך ${total} בחידון החיות. בוא תנצח אותי!`;
+const challengeText = (n, total) => isLowScore(n, total) ? lowText(n, total) : `קיבלתי תעודת ${rankOf(n, total)} בחידון החיות: ${n} מתוך ${total}. מי יעבור אותי?`;
 function resultText(who, n, total){
   const base = challengeText(n, total);
   const first = {
     friend: base,
     family: 'משפחה, ' + base,
-    parents: isLowScore(n, total) ? `אבא, אמא, קיבלתי ${n} מתוך ${total} במשחק החיות. בואו תנצחו אותי!` : `אבא, אמא, קיבלתי תעודת ${rankOf(n, total)} במשחק החיות: ${n} מתוך ${total}. בואו לנסות לעבור אותי!`
+    parents: isLowScore(n, total) ? `אבא, אמא, קיבלתי ${n} מתוך ${total} בחידון החיות. בואו תנצחו אותי!` : `אבא, אמא, קיבלתי תעודת ${rankOf(n, total)} בחידון החיות: ${n} מתוך ${total}. בואו לנסות לעבור אותי!`
   }[who];
   const link = C.challengeLink && round && round.id ? challengeUrl(round.id, n) : null;
   return first + shareTail(who !== 'parents' && C.askParentsLine, link, link ? 'אותן חידות, אותו סדר:' : '');
@@ -713,7 +713,6 @@ function showEnd(){
       <div class="photopanel" id="photopanel" hidden>
         <h3>תמונה לתעודה</h3>
         <p class="notice">התמונה נשארת רק במכשיר שלך ולא נשלחת לשום מקום.</p>
-        <p class="small">ילדים: בקשו מאבא או אמא לעזור.</p>
         <input type="file" id="pickfile" accept="image/*" hidden>
         <input type="file" id="snapfile" accept="image/*" capture="user" hidden>
         <div class="row"><button type="button" class="go" id="pick">בחירת תמונה מהמכשיר</button><button type="button" class="go" id="snap">צילום עכשיו</button></div>
@@ -737,21 +736,20 @@ function showEnd(){
     </div>` : ''}
 
     ${C.challengeLink ? `<div class="challengeblock" id="challengeblock">
-      <h2>הכתר עובר מיד ליד</h2>
-      <p>הקישור פותח לחבר את אותן חידות, באותו סדר. נראה מי עובר את מי.</p>
+      <h2>מאתגרים חבר?</h2>
+      <p>החבר מקבל את אותן חידות, באותו סדר. נראה מי יענה נכון על יותר.</p>
       <a class="go" id="chsend" ${OUT}>שולחים אתגר לחבר</a>
       <button type="button" class="plain" id="chcopy">העתקת קישור האתגר</button>
       <p class="msg" id="chmsg" role="status"></p>
     </div>` : ''}
 
     ${C.endCard ? `<aside class="card endcard" id="endcard" aria-label="הפנייה לעסק">
-      <h2>רוצים שישראל יבוא עם החיות?</h2>
-      <p>ההודעה כבר מוכנה, ואתם שולחים אותה בעצמכם.</p>
-      <a class="go" ${OUT} href="${esc(waToUs(MSG.endClubs))}">לכיתה או לחוג</a>
-      <a class="go" ${OUT} href="${esc(waToUs(MSG.endShows))}">להפעלה, להרצאה או ליום הולדת</a>
-      <a class="go" ${OUT} href="${esc(waToUs(MSG.endAfrica))}">לטיול באפריקה</a>
+      <h2>רוצים שישראל יביא את החיות אליכם?</h2>
+      <p>ההודעה כבר כתובה. אתם שולחים אותה בעצמכם.</p>
+      <a class="go" ${OUT} href="${esc(waToUs(MSG.endClubs))}">חוג חיות לכיתה או לקבוצה</a>
+      <a class="go" ${OUT} href="${esc(waToUs(MSG.endShows))}">הפעלה, הרצאה או יום הולדת</a>
+      <a class="go" ${OUT} href="${esc(waToUs(MSG.endAfrica))}">טיול כשר לאפריקה</a>
       <button type="button" class="notnow" id="notnow">לא עכשיו</button>
-      <p class="small">ילדים: דרך אבא או אמא.</p>
     </aside>` : ''}
 
     <div class="block">
@@ -768,7 +766,7 @@ function showEnd(){
 
     <div class="block">
       ${keepHtml()}
-      ${C.showYoutubeLine && C.youtubeUrl ? `<p class="tube"><a ${OUT} href="${esc(C.youtubeUrl)}">עוד חיות ביוטיוב: ישראל חיות וטבע</a></p>` : ''}
+      ${C.showYoutubeLine && C.youtubeUrl ? `<p class="tube"><a ${OUT} href="${esc(C.youtubeUrl)}">עוד סרטונים על חיות, ביוטיוב של ישראל חיות וטבע</a></p>` : ''}
     </div>
 
     <div class="block">
@@ -1099,7 +1097,6 @@ async function certificate(name, marks, rank, photo){
     while (size > 22 && g.measureText(link).width > 940) { size -= 2; g.font = `700 ${size}px Heebo`; }
     g.fillText(link, 540, 1398);
   }
-  write('ילדים: דרך אבא או אמא', 540, link ? 1434 : 1420, 28, 'rgba(255,255,255,.8)');
   return c.toDataURL('image/png');
 }
 
