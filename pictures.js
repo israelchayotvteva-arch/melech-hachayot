@@ -22,7 +22,7 @@ window.CARD_OF = {
   n15: 'hamster', n16: 'hamster_white', n17: 'hamster', n18: 'shark', n19: 'sperm_whale',
   n20: 'humpback', n23: 'bee', n24: 'termites', n25: 'frog', n27: 'hedgehog', n28: 'rhino',
   n29: 'okapi', n30: 'leopard', n32: 'wildebeest', n33: 'asian_elephant', n34: 'camel', n35: 'hippo',
-  n36: 'cow', n37: 'giraffe', n38: 'gazelle', n39: 'ant', n40: 'ibex', n41: 'elephant', n42: 'panda'
+  n36: 'cow', n37: 'giraffe', n38: 'gazelle', n39: 'ant', n40: 'ibex', n41: 'elephant', n42: 'panda', n43: 'penguin'
 };
 
 // שם החיה בעברית, לכיתוב ולתיאור לקורא מסך
@@ -70,3 +70,5 @@ window.PHOTO_NOTES = {
 // צילומי הדמיה שנוצרו בבינה מלאכותית (assets/ai/<שם>.jpg). חיה שמופיעה כאן מוצגת בצילום במקום באיור המצויר, כשההגדרה aiPictures ב-config.js פועלת.
 // להחזיר חיה אחת לאיור מצויר: למחוק אותה מהרשימה.
 window.AI_PICS = ['ant', 'asian_elephant', 'axolotl', 'baboon', 'bat', 'bee', 'blue_whale', 'buffalo', 'camel', 'cat', 'chameleon', 'cheetah', 'corn_snake', 'cow', 'crocodile', 'crow', 'dolphin', 'elephant', 'falcon', 'flamingo', 'frigatebird', 'frog', 'gazelle', 'giraffe', 'gorilla', 'hamster', 'hamster_white', 'hedgehog', 'hippo', 'hoopoe', 'horse', 'humpback', 'ibex', 'kangaroo', 'koala', 'leopard', 'lion', 'okapi', 'oryx', 'ostrich', 'owl', 'panda', 'penguin', 'platypus', 'rabbit', 'rhino', 'salmon', 'sea_otter', 'sea_turtle', 'shark', 'sloth', 'snake', 'sperm_whale', 'termites', 'tortoise', 'whale_shark', 'wildebeest'];
+// v9: the only ids that have a real photo in assets/photos/. The game looks only for these, so it makes no requests that end in "not found".
+window.REAL_PHOTOS = ['q05', 'n09', 'n25'];
