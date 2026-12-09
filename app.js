@@ -9,7 +9,7 @@ const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>
 // A wrong setting shows a clear message on the screen instead of quietly using something else.
 // A setting that was added later and is missing from an older config.js falls back to this value, so an old file never breaks the site.
 const DEFAULTS = {didYouKnow: true, didYouKnowPlace: 'card', didYouKnowEvery: 4, celebrateCorrect: true, celebrateEnd: true, showPendingPictures: false, showPlaceholderPictures: true, lookForPhotos: true, certificatePhoto: true, pictureAnswers: true, aiPictures: true, interludes: true, interludeEvery: 4, certificateImageShare: true, promoFooter: true,
-  headline: 'מי מלך החיות במשפחה שלכם?', challengeLink: true, kingQueenChoice: true, endCard: true, localStreak: true, anonymousCounter: false, counterUrl: '', cartoonScenes: false, interludeWhatsappLink: false, lowScoreMax: 12, youtubeUrl: ''};
+  headline: 'מי מלך החיות במשפחה שלכם?', challengeLink: true, kingQueenChoice: true, endCard: true, localStreak: true, anonymousCounter: false, counterUrl: '', cartoonScenes: false, interludeWhatsappLink: false, lowScoreMax: 12, youtubeUrl: '', registrationEnabled: false, registrationUrl: '', instantDownloadEnabled: true};
 if (C) for (const k in DEFAULTS) if (C[k] === undefined) C[k] = DEFAULTS[k];
 function configProblem(){
   if (!C) return 'משהו לא נטען. נסו לרענן את הדף.';
@@ -24,8 +24,10 @@ function configProblem(){
   if (!Number.isInteger(C.interludeEvery) || C.interludeEvery < 3 || C.interludeEvery > 20) return 'בהגדרה interludeEvery צריך מספר שלם בין 3 ל-20';
   for (const k of ['didYouKnow','shuffleAnswers','animations','showPictures','showGates','showPromoCards','showCertificate','showBookletGift',
                    'showLandingShare','showContactButton','shareIncludeSiteLink','askParentsLine','showYoutubeLine','holdBackWhatsappQuiz',
-                   'celebrateCorrect','celebrateEnd','showPendingPictures','showPlaceholderPictures','lookForPhotos','certificatePhoto','pictureAnswers','aiPictures','interludes','certificateImageShare','promoFooter','challengeLink','kingQueenChoice','endCard','localStreak','anonymousCounter','cartoonScenes','interludeWhatsappLink'])
+                   'celebrateCorrect','celebrateEnd','showPendingPictures','showPlaceholderPictures','lookForPhotos','certificatePhoto','pictureAnswers','aiPictures','interludes','certificateImageShare','promoFooter','challengeLink','kingQueenChoice','endCard','localStreak','anonymousCounter','cartoonScenes','interludeWhatsappLink','registrationEnabled','instantDownloadEnabled'])
     if (typeof C[k] !== 'boolean') return 'בהגדרה ' + k + ' מותר רק true או false';
+  if (typeof C.registrationUrl !== 'string') return 'בהגדרה registrationUrl מותר רק טקסט';
+  if (C.registrationEnabled && !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(C.registrationUrl)) return 'כדי להפעיל registrationEnabled צריך כתובת של Apps Script בהגדרה registrationUrl';
   if (typeof C.counterUrl !== 'string') return 'בהגדרה counterUrl מותר רק טקסט';
   if (!Number.isInteger(C.lowScoreMax) || C.lowScoreMax < 0 || C.lowScoreMax > 20) return 'בהגדרה lowScoreMax צריך מספר שלם בין 0 ל-20 (0 מכבה)';
   if (typeof C.youtubeUrl !== 'string' || (C.youtubeUrl && !/^https:\/\/[^\s"<>]+$/.test(C.youtubeUrl))) return 'בהגדרה youtubeUrl מותרת רק כתובת https';
@@ -113,7 +115,24 @@ function wireShare(textOf){
   return fill;
 }
 
-const giftHtml = () => `<h2>הורים, חוברת חנוכה במתנה</h2>
+const TICK_TEXT = 'אני מבוגר, ואפשר לשלוח לי גם עדכונים ופרסומות. החוברת נשלחת גם בלי הסימון. להפסקה בכל זמן: קישור הסרה בכל מייל, או ״הסר״.';
+const giftHtml = () => C.registrationEnabled
+  ? `<h2>הורים, חוברת חנוכה במתנה</h2>
+  <p>חוברת להדפסה לימי החנוכה. כתבו לאן לשלוח, והיא מגיעה למייל.</p>
+  <form id="regform" novalidate>
+    <div class="fld"><label for="regname">שם (לא חובה)</label><input id="regname" maxlength="60" autocomplete="given-name"></div>
+    <div class="fld"><label for="regemail">מייל לקבלת החוברת</label><input id="regemail" type="email" inputmode="email" dir="ltr" maxlength="254" autocomplete="email"></div>
+    <div class="fld"><label for="regphone">טלפון (לא חובה)</label><input id="regphone" type="tel" inputmode="tel" dir="ltr" maxlength="20" autocomplete="tel"></div>
+    <input class="hp" id="regweb" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="tick"><input type="checkbox" id="consent" autocomplete="off"><span>${TICK_TEXT}</span></label>
+    <button class="go" type="submit" id="regsend">לשלוח לי את החוברת</button>
+    <p class="regmsg" id="regmsg" role="status" aria-live="polite"></p>
+    <div id="dlbox" hidden></div>
+  </form>
+  <p class="small">עדיף וואטסאפ? גם זה אפשרי:</p>
+  <a class="plain" id="giftlink" ${OUT}>לקבלת החוברת בוואטסאפ</a>
+  <p class="small">פרטי ההרשמה נשמרים רק כדי לשלוח את החוברת, ורק אצל ישראל חיות וטבע. <a href="privacy.html">פרטיות</a></p>`
+  : `<h2>הורים, חוברת חנוכה במתנה</h2>
   <p>חוברת להדפסה לימי החנוכה. שלחו לי הודעה בוואטסאפ, ואשלח לכם אותה.</p>
   <label class="tick"><input type="checkbox" id="consent" autocomplete="off"><span>אני מבוגר, ואשמח לקבל גם עדכונים. להפסקה בכל זמן: ״הסר״.</span></label>
   <a class="go" id="giftlink" ${OUT}>לקבלת החוברת בוואטסאפ</a>
@@ -124,6 +143,106 @@ function wireGift(base){
   tick.checked = false;
   const fill = () => { link.href = waToUs(base + (tick.checked ? MSG.consent : '')); };
   tick.onchange = fill; fill();
+  if (C.registrationEnabled) wireRegistration();
+}
+
+// Booklet registration: one POST (text/plain, so no CORS preflight) to the Apps Script web app. Every answer is shown in words, nothing fails silently.
+const REG_ERR = {
+  bad_email: 'כתובת המייל לא נראית תקינה. אפשר לבדוק שוב?',
+  bad_phone: 'מספר הטלפון לא נראה תקין. אפשר להשאיר אותו ריק.',
+  need_contact: 'צריך לכתוב מייל (או לפחות טלפון), כדי שנדע לאן לשלוח.'
+};
+const REG_FAIL = 'משהו השתבש וההרשמה לא נקלטה. נסו שוב בעוד רגע, או בקשו את החוברת בוואטסאפ (הכפתור שלמטה).';
+// id: the sign-up id from the server (needed for the instant download). mailed: true only when the mail is confirmed sent (or was sent earlier).
+function regReply(r, email){
+  const id = typeof r.id === 'string' ? r.id : '';
+  if (r.ok === false) {
+    if (r.error === 'send_failed') return {ok: true, id, mailed: false, text: 'הבקשה נקלטה, אבל המייל לא יצא עכשיו. נשלח אותו שוב אוטומטית בקרוב. אם לא הגיע תוך שעה, בקשו בוואטסאפ (הכפתור שלמטה).'};
+    return {ok: false, text: REG_ERR[r.error] || REG_FAIL, field: r.error};
+  }
+  const spam = ' אם המייל לא מופיע, כדאי להסתכל בספאם או בקידומי מכירות.';
+  if (r.status === 'sent') return {ok: true, id, mailed: true, text: 'החוברת נשלחה אל ' + email + '.' + spam};
+  if (r.status === 'phone_only') return {ok: true, id, mailed: false, text: 'קיבלנו את המספר. בלי מייל אי אפשר לשלוח אוטומטית, אז נשלח לכם את החוברת בוואטסאפ בהקדם. אפשר גם ללחוץ על כפתור הוואטסאפ שלמטה.'};
+  if (r.status === 'queued') {
+    const when = r.reason === 'quiet' ? (r.sendAfterText ? 'בגלל השבת או החג נשלח את החוברת ' + r.sendAfterText + '.' : 'בגלל השבת או החג נשלח את החוברת מיד כשיוצאים.') : 'נשלח את החוברת מחר.';
+    return {ok: true, id, mailed: false, text: 'קיבלנו. ' + when};
+  }
+  if (r.status === 'duplicate') return {ok: true, id, mailed: r.detail !== 'queued', text: r.detail === 'queued' ? 'הבקשה כבר אצלנו. ' + (r.sendAfterText ? 'החוברת תישלח ' + r.sendAfterText + '.' : 'החוברת תישלח בקרוב.') : 'כבר שלחנו חוברת לכתובת הזו.' + spam};
+  return {ok: false, text: REG_FAIL};
+}
+// Instant download: GET to the same Apps Script. The booklet comes back as base64 inside JSON (the Drive file stays private), is turned into a file here and saved.
+// Never sends anything. A visitor presses it on their own screen.
+const DL = {
+  button: 'הורדת החוברת עכשיו',
+  small: 'לא הגיע מייל? אפשר להוריד את החוברת כאן',
+  busy: 'מכינים את החוברת. זה לוקח כמה שניות…',
+  done: 'החוברת ירדה למכשיר. אם לא רואים אותה, כדאי לבדוק בתיקיית ההורדות.',
+  open: 'ההורדה לא התחילה? לחצו כאן לפתיחת החוברת',
+  fail: 'ההורדה לא הצליחה. נסו שוב בעוד רגע, או בקשו את החוברת בוואטסאפ (הכפתור שלמטה).'
+};
+function b64ToBlob(b64, mime){
+  const bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], {type: mime || 'application/pdf'});
+}
+async function fetchBooklet(id){
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 90000);
+  try {
+    const res = await fetch(C.registrationUrl + '?action=booklet&id=' + encodeURIComponent(id), {signal: ctl.signal, credentials: 'omit', referrerPolicy: 'no-referrer'});
+    const j = await res.json();
+    if (!j || j.ok !== true || typeof j.data !== 'string' || !j.data) throw new Error((j && j.error) || 'bad_answer');
+    return {blob: b64ToBlob(j.data, j.mime), name: typeof j.name === 'string' && j.name ? j.name : 'choveret-chanuka.pdf'};
+  } finally { clearTimeout(timer); }
+}
+function showDownload(box, id, mailed){
+  if (!C.instantDownloadEnabled || !id) return;
+  box.hidden = false;
+  box.innerHTML = mailed
+    ? `<button type="button" class="plain dlsmall" id="dlbtn">${DL.small}</button><p class="regmsg" id="dlmsg" role="status" aria-live="polite"></p>`
+    : `<button type="button" class="go dlbig" id="dlbtn">${DL.button}</button><p class="regmsg" id="dlmsg" role="status" aria-live="polite"></p>`;
+  const b = $('#dlbtn'), m = $('#dlmsg');
+  let url = '';
+  b.onclick = async () => {
+    if (b.disabled) return;
+    b.disabled = true; m.className = 'regmsg ok'; m.textContent = DL.busy;
+    try {
+      const f = await fetchBooklet(id);
+      if (url) URL.revokeObjectURL(url);
+      url = URL.createObjectURL(f.blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = f.name; a.rel = 'noopener'; a.style.display = 'none';
+      document.body.appendChild(a); a.click(); a.remove();
+      m.className = 'regmsg ok'; m.textContent = DL.done;
+      const link = document.createElement('a');
+      link.href = url; link.target = '_blank'; link.rel = 'noopener'; link.className = 'dlopen'; link.textContent = DL.open;
+      m.appendChild(document.createElement('br')); m.appendChild(link);
+    } catch (e) {
+      m.className = 'regmsg err'; m.textContent = DL.fail;
+    } finally { b.disabled = false; }
+  };
+}
+function wireRegistration(){
+  const form = $('#regform'), msg = $('#regmsg'), btn = $('#regsend');
+  const show = (text, ok) => { msg.textContent = text; msg.className = 'regmsg ' + (ok ? 'ok' : 'err'); };
+  form.onsubmit = async ev => {
+    ev.preventDefault();
+    if (btn.disabled) return;
+    const email = $('#regemail').value.trim(), phone = $('#regphone').value.trim(), name = $('#regname').value.trim();
+    if ($('#regweb').value) return;
+    if (!email && !phone) { show(REG_ERR.need_contact, false); $('#regemail').focus(); return; }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { show(REG_ERR.bad_email, false); $('#regemail').focus(); return; }
+    btn.disabled = true; show('שולחים…', true);
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 60000);
+    try {
+      const res = await fetch(C.registrationUrl, {method: 'POST', body: JSON.stringify({name, email, phone, consent: $('#consent').checked}), signal: ctl.signal, credentials: 'omit', referrerPolicy: 'no-referrer'});
+      const r = regReply(await res.json(), email);
+      show(r.text, r.ok);
+      if (r.ok) { btn.textContent = r.mailed ? 'נשלח' : 'התקבל'; showDownload($('#dlbox'), r.id, r.mailed); return; }
+      if (r.field === 'bad_phone') $('#regphone').focus(); else if (r.field) $('#regemail').focus();
+    } catch (e) {
+      show(REG_FAIL, false);
+    } finally { clearTimeout(timer); if (btn.textContent !== 'נשלח' && btn.textContent !== 'התקבל') btn.disabled = false; }
+  };
 }
 
 function vcardHref(){
