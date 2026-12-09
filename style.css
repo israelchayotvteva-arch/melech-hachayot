@@ -68,6 +68,18 @@ bdi{white-space:nowrap}
 .card img{display:block;width:min(200px,66%);height:auto;margin:0 auto 8px}
 .card .tel{font-weight:700;font-size:23px}
 .tick{display:flex;gap:10px;align-items:flex-start;text-align:right;margin:14px 0 0;font-size:17px;cursor:pointer}
+.fld{margin:10px 0 0;text-align:right}
+.fld label{display:block;font-size:16px;font-weight:700;margin-bottom:4px}
+.fld input{width:100%;min-height:48px;border:2px solid #10392d;border-radius:10px;background:#fff;color:var(--ink);padding:8px 10px;font-size:18px;color-scheme:light;text-align:start}
+.hp{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%);pointer-events:none}
+.go:disabled{opacity:.6;cursor:default}
+.regmsg{min-height:1.4em;margin:10px 0 0;font-size:17px;font-weight:700;text-wrap:balance}
+.regmsg.ok{color:#0d5a34}
+.regmsg.err{color:#8a1c1c}
+#dlbox{margin-top:16px}
+.card .go.dlbig{min-height:64px;font-size:26px;margin-top:6px}
+.card .plain.dlsmall{min-height:44px;font-size:16px;font-weight:700;color:var(--ink);border-color:var(--ink);margin-top:6px}
+.dlopen{display:inline-block;margin-top:8px;font-size:17px;font-weight:700}
 .tick input{flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:#10392d;color-scheme:light}
 .about ul{list-style:none;margin:0 0 18px;padding:0}
 .about li{padding:3px 0;text-wrap:balance}
