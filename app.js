@@ -9,7 +9,7 @@ const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>
 // A wrong setting shows a clear message on the screen instead of quietly using something else.
 // A setting that was added later and is missing from an older config.js falls back to this value, so an old file never breaks the site.
 const DEFAULTS = {didYouKnow: true, didYouKnowPlace: 'card', didYouKnowEvery: 4, celebrateCorrect: true, celebrateEnd: true, showPendingPictures: false, showPlaceholderPictures: true, lookForPhotos: true, certificatePhoto: true, pictureAnswers: true, aiPictures: true, interludes: true, interludeEvery: 4, certificateImageShare: true, promoFooter: true,
-  headline: 'מי מלך החיות במשפחה שלכם?', challengeLink: true, kingQueenChoice: true, endCard: true, localStreak: true, anonymousCounter: false, counterUrl: '', cartoonScenes: false, interludeWhatsappLink: false, lowScoreMax: 12, youtubeUrl: '', registrationEnabled: false, registrationUrl: '', instantDownloadEnabled: true};
+  headline: 'מי מלך החיות במשפחה שלכם?', challengeLink: true, kingQueenChoice: true, endCard: true, localStreak: true, anonymousCounter: false, counterUrl: '', cartoonScenes: false, interludeWhatsappLink: false, lowScoreMax: 12, youtubeUrl: '', registrationEnabled: false, registrationUrl: '', instantDownloadEnabled: true, winterPerGame: 0, snowfall: false, showColoringBooklet: false, coloringBookletFile: 'assets/winter-coloring.pdf'};
 if (C) for (const k in DEFAULTS) if (C[k] === undefined) C[k] = DEFAULTS[k];
 function configProblem(){
   if (!C) return 'משהו לא נטען. נסו לרענן את הדף.';
@@ -24,8 +24,10 @@ function configProblem(){
   if (!Number.isInteger(C.interludeEvery) || C.interludeEvery < 3 || C.interludeEvery > 20) return 'בהגדרה interludeEvery צריך מספר שלם בין 3 ל-20';
   for (const k of ['didYouKnow','shuffleAnswers','animations','showPictures','showGates','showPromoCards','showCertificate','showBookletGift',
                    'showLandingShare','showContactButton','shareIncludeSiteLink','askParentsLine','showYoutubeLine','holdBackWhatsappQuiz',
-                   'celebrateCorrect','celebrateEnd','showPendingPictures','showPlaceholderPictures','lookForPhotos','certificatePhoto','pictureAnswers','aiPictures','interludes','certificateImageShare','promoFooter','challengeLink','kingQueenChoice','endCard','localStreak','anonymousCounter','cartoonScenes','interludeWhatsappLink','registrationEnabled','instantDownloadEnabled'])
+                   'celebrateCorrect','celebrateEnd','showPendingPictures','showPlaceholderPictures','lookForPhotos','certificatePhoto','pictureAnswers','aiPictures','interludes','certificateImageShare','promoFooter','challengeLink','kingQueenChoice','endCard','localStreak','anonymousCounter','cartoonScenes','interludeWhatsappLink','registrationEnabled','instantDownloadEnabled','snowfall','showColoringBooklet'])
     if (typeof C[k] !== 'boolean') return 'בהגדרה ' + k + ' מותר רק true או false';
+  if (!Number.isInteger(C.winterPerGame) || C.winterPerGame < 0 || C.winterPerGame > C.questionsPerGame) return 'בהגדרה winterPerGame צריך מספר שלם בין 0 למספר החידות במשחק';
+  if (C.showColoringBooklet && !/^assets\/[A-Za-z0-9._-]+\.pdf$/.test(C.coloringBookletFile)) return 'בהגדרה coloringBookletFile צריך קובץ PDF בתיקייה assets';
   if (typeof C.registrationUrl !== 'string') return 'בהגדרה registrationUrl מותר רק טקסט';
   if (C.registrationEnabled && !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(C.registrationUrl)) return 'כדי להפעיל registrationEnabled צריך כתובת של Apps Script בהגדרה registrationUrl';
   if (typeof C.counterUrl !== 'string') return 'בהגדרה counterUrl מותר רק טקסט';
@@ -68,8 +70,11 @@ function shareTail(askParents, link, label){
   const lines = [];
   if (C.shareIncludeSiteLink) lines.push(label || 'לשחק:', link || C.siteUrl);
   // with the play link above, the quiz is already there, so the line offers the booklet (only while the gift is switched on)
-  const offer = C.shareIncludeSiteLink && C.showBookletGift ? 'רוצים גם חוברת חנוכה במתנה?' : 'רוצים את החידון?';
-  lines.push(offer + (askParents ? ' בקשו מאבא או אמא לשלוח ״חידון״ אל' : ' שלחו ״חידון״ אל'), C.phone);
+  if (C.shareIncludeSiteLink && C.showColoringBooklet) lines.push('יש באתר גם חוברת צביעה לחורף, להורדה בלי הרשמה.', 'ישראל חיות וטבע: ' + C.phone);
+  else {
+    const offer = C.shareIncludeSiteLink && C.showBookletGift ? 'רוצים גם חוברת חנוכה במתנה?' : 'רוצים את החידון?';
+    lines.push(offer + (askParents ? ' בקשו מאבא או אמא לשלוח ״חידון״ אל' : ' שלחו ״חידון״ אל'), C.phone);
+  }
   return '\n' + lines.join('\n');
 }
 
@@ -138,6 +143,23 @@ const giftHtml = () => C.registrationEnabled
   <a class="go" id="giftlink" ${OUT}>לקבלת החוברת בוואטסאפ</a>
   <p class="small">ההודעה נפתחת אצלכם, ואתם שולחים אותה בעצמכם.</p>
   <p class="small">המספר: ${phoneHtml()}</p>`;
+// The winter coloring booklet: a plain file link, no form and no registration.
+const coloringHtml = () => `<h2>חוברת צביעה לחורף</h2>
+  <p>ציורים של חיות בחורף ומושגים על החורף, עם הסבר קצר ליד כל ציור. להדפסה בבית.</p>
+  <a class="go" href="${esc(C.coloringBookletFile)}" download="winter-coloring.pdf">להורדת חוברת הצביעה</a>
+  <p class="small">חינם, בלי הרשמה. קובץ PDF להדפסה בדף A4.</p>`;
+// Gentle snow behind everything. Never blocks a touch.
+function snow(){
+  if (!C.snowfall || !C.animations) return;
+  const layer = document.createElement('div');
+  layer.className = 'snow'; layer.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 28; i++) {
+    const f = document.createElement('i'), size = 3 + Math.random() * 5, time = 9 + Math.random() * 10;
+    f.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;opacity:${(.25 + Math.random() * .5).toFixed(2)};animation-duration:${time.toFixed(1)}s;animation-delay:-${(Math.random() * time).toFixed(1)}s`;
+    layer.appendChild(f);
+  }
+  document.body.appendChild(layer);
+}
 function wireGift(base){
   const tick = $('#consent'), link = $('#giftlink');
   tick.checked = false;
@@ -265,7 +287,8 @@ function applyTexts(){
 
 function landing(){
   const gift = $('#gift'), share = $('#shareblock'), keep = $('#keep');
-  if (C.showBookletGift) { gift.innerHTML = giftHtml(); gift.hidden = false; wireGift(MSG.gift); }
+  if (C.showColoringBooklet) { gift.innerHTML = coloringHtml(); gift.hidden = false; const jump = $('#coloringjump'); if (jump) { jump.href = C.coloringBookletFile; jump.download = 'winter-coloring.pdf'; jump.hidden = false; } }
+  else if (C.showBookletGift) { gift.innerHTML = giftHtml(); gift.hidden = false; wireGift(MSG.gift); }
   if (C.showLandingShare) {
     $('#sharebody').innerHTML = shareHtml(); share.hidden = false;
     wireShare(() => C.headline + ' ' + C.questionsPerGame + ' חידות על חיות, עם תמונה והסבר, ובסוף תעודה. בואו לנסות!' + shareTail(C.askParentsLine));
@@ -276,6 +299,7 @@ function landing(){
 }
 
 applyTexts();
+if (page !== 'privacy') snow();
 if (page === 'landing') { landing(); return; }
 if (page !== 'quiz') return;
 
@@ -375,8 +399,8 @@ function challengeUrl(id, n){
   return base + '?c=' + encodeURIComponent(id) + '&s=' + encodeURIComponent(String(n));
 }
 // How hard each question is: 1 easy, 3 hard, everything else 2. This is the reviewers' opinion (review 6, 6/12), not a measurement.
-const EASY = 'q01 q02 q09 q10 q11 q14 q19 q21 q22 n08 n09 n17 n24 n36 n38 n39 n41 n101 n105 n113 n115 n117 n121'.split(' ');
-const HARD = 'q05 q23 q25 q28 q31 n06 n16 n19 n29 n33 n34 n37 n42 n103 n108 n109 n112 n116 n123'.split(' ');
+const EASY = 'q01 q02 q09 q10 q11 q14 q19 q21 q22 n08 n09 n17 n24 n36 n38 n39 n101 n105 n113 n115 n117 n121 w01 w02 w13 w16 w17 w23'.split(' ');
+const HARD = 'q05 q23 q25 q28 q31 n06 n16 n19 n29 n33 n34 n37 n42 n103 n108 n109 n112 n116 n123 w03 w07 w08 w15 w19 w25'.split(' ');
 const levelOf = q => EASY.includes(q.id) ? 1 : HARD.includes(q.id) ? 3 : 2;
 // How many easy, middle and hard questions each gate gets. The first gate is easy, the last one is the hardest.
 function levelPlan(g, G){
@@ -392,12 +416,18 @@ function drawSeeded(total, seed){
   shuffle(QUIZ.slice(), r).forEach(q => pools[levelOf(q)].push(q));
   const cap = Math.ceil(total / 5), used = {}, G = total / 5, picked = [];
   const near = {1: [1, 2, 3], 2: [2, 1, 3], 3: [3, 2, 1]};
+  const want = Math.min(C.winterPerGame, total);   // how many winter riddles this game should have (0 = no preference)
+  let taken = 0, winters = 0;
+  const count = q => { used[q.cat] = (used[q.cat] || 0) + 1; taken++; if (q.winter) winters++; return q; };
   const take = lv => {
-    for (const L of near[lv]) {
-      const i = pools[L].findIndex(q => (used[q.cat] || 0) < cap);
-      if (i >= 0) { const q = pools[L].splice(i, 1)[0]; used[q.cat] = (used[q.cat] || 0) + 1; return q; }
+    // spread the winter riddles over the whole game: each pick is winter with the chance that is still needed
+    const wantWinter = want > 0 ? r() < (want - winters) / Math.max(1, total - taken) : null;
+    const fits = [q => (used[q.cat] || 0) < cap && !!q.winter === wantWinter, q => !!q.winter === wantWinter, q => (used[q.cat] || 0) < cap];
+    for (const fit of want > 0 ? fits : fits.slice(2)) for (const L of near[lv]) {
+      const i = pools[L].findIndex(fit);
+      if (i >= 0) return count(pools[L].splice(i, 1)[0]);
     }
-    for (const L of near[lv]) if (pools[L].length) return pools[L].shift();   // topic limit relaxed only when nothing else is left
+    for (const L of near[lv]) if (pools[L].length) return count(pools[L].shift());   // topic limit relaxed only when nothing else is left
     return null;
   };
   for (let g = 0; g < G; g++) {
@@ -960,7 +990,7 @@ function showEnd(){
       ${shareHtml()}
     </div>
 
-    ${C.showBookletGift ? `<div class="card" id="gift">${giftHtml()}</div>` : ''}
+    ${C.showColoringBooklet ? `<div class="card" id="gift">${coloringHtml()}</div>` : C.showBookletGift ? `<div class="card" id="gift">${giftHtml()}</div>` : ''}
 
     <div class="block">
       ${keepHtml()}
@@ -982,7 +1012,7 @@ function showEnd(){
     $$('.who button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     fill();
   });
-  if (C.showBookletGift) wireGift(MSG.giftPlayed);
+  if (!C.showColoringBooklet && C.showBookletGift) wireGift(MSG.giftPlayed);
   $('#again').onclick = () => { if (!tooSoon()) begin(); };
   if (C.challengeLink) {
     const url = challengeUrl(round.id, n), text = challengeText(n, total) + '\nאותן חידות, אותו סדר:\n' + url;
@@ -1077,7 +1107,7 @@ function edClamp(){
 function edDraw(){
   const cv = $('#cropc'); if (!cv || !ed) return;
   const g = cv.getContext('2d'), s = edScale(), mid = EDIT / 2;
-  g.fillStyle = '#0e2f28'; g.fillRect(0, 0, EDIT, EDIT);
+  g.fillStyle = '#0f2a47'; g.fillRect(0, 0, EDIT, EDIT);
   g.drawImage(ed.img, ed.cx - ed.w * s / 2, ed.cy - ed.h * s / 2, ed.w * s, ed.h * s);
   g.fillStyle = 'rgba(6,23,26,.72)'; g.beginPath(); g.rect(0, 0, EDIT, EDIT); g.arc(mid, mid, RAD, 0, Math.PI * 2, true); g.fill();
   g.beginPath(); g.arc(mid, mid, RAD, 0, Math.PI * 2); g.strokeStyle = '#ffd76a'; g.lineWidth = 4; g.stroke();
@@ -1199,7 +1229,7 @@ async function certificate(name, marks, rank, photo){
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
   const g = c.getContext('2d');
   const bg = g.createRadialGradient(540, 860, 60, 540, 860, 1200);
-  bg.addColorStop(0, '#1a5042'); bg.addColorStop(.55, '#0e2f28'); bg.addColorStop(1, '#06171a');
+  bg.addColorStop(0, '#1e4d7a'); bg.addColorStop(.55, '#0f2a47'); bg.addColorStop(1, '#050f1f');
   g.fillStyle = bg; g.fillRect(0, 0, 1080, 1920);
   g.fillStyle = 'rgba(255,215,106,.07)';
   for (let i = 0; i < 18; i++) { const a = i * Math.PI / 9; g.beginPath(); g.moveTo(540, 860); g.arc(540, 860, 1500, a, a + .075); g.fill(); }
@@ -1222,13 +1252,15 @@ async function certificate(name, marks, rank, photo){
   write(C.title, 700, 262, 72, '#ffd76a', 'FrankRuhl', 700, 'right', 470);
   write(C.subtitle, 700, 320, 36, '#fff', 'Heebo', 400, 'right', 470);
 
-  // menorah
-  g.strokeStyle = '#f0c14b'; g.fillStyle = '#ffd76a'; g.lineWidth = 4; g.lineCap = 'round';
-  for (let k = 1; k <= 4; k++) {
-    g.beginPath(); g.moveTo(124 - k * 14, 250); g.lineTo(124 - k * 14, 262); g.ellipse(124, 262, k * 14, k * 11, 0, Math.PI, 0, true); g.lineTo(124 + k * 14, 250); g.stroke();
+  // snowflake
+  g.strokeStyle = '#cfe9ff'; g.lineWidth = 5; g.lineCap = 'round';
+  for (let k = 0; k < 6; k++) {
+    g.save(); g.translate(124, 276); g.rotate(k * Math.PI / 3);
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -52);
+    g.moveTo(0, -30); g.lineTo(-13, -43); g.moveTo(0, -30); g.lineTo(13, -43);
+    g.moveTo(0, -15); g.lineTo(-9, -24); g.moveTo(0, -15); g.lineTo(9, -24);
+    g.stroke(); g.restore();
   }
-  g.beginPath(); g.moveTo(124, 236); g.lineTo(124, 322); g.moveTo(96, 322); g.lineTo(152, 322); g.stroke();
-  for (let k = -4; k <= 4; k++) { g.beginPath(); g.ellipse(124 + k * 14, k ? 241 : 226, 3.5, 7, 0, 0, 7); g.fill(); }
 
   if (photo) {
     if (name) { write('תעודת ידע בעולם החיות של', 540, 430, 40, '#fff'); write(name, 540, 500, 72, '#fff', 'FrankRuhl', 700, 'center', 900); }
@@ -1251,7 +1283,7 @@ async function certificate(name, marks, rank, photo){
   const badge = (cx, cy, scale) => {
     g.save(); g.translate(cx, cy); g.scale(scale, scale);
     g.beginPath(); g.arc(0, 0, 206, 0, 7); g.strokeStyle = 'rgba(240,193,75,.28)'; g.lineWidth = 20; g.stroke();
-    g.beginPath(); g.arc(0, 0, 190, 0, 7); g.fillStyle = '#0f3a30'; g.fill(); g.strokeStyle = '#f0c14b'; g.lineWidth = 10; g.stroke();
+    g.beginPath(); g.arc(0, 0, 190, 0, 7); g.fillStyle = '#13324f'; g.fill(); g.strokeStyle = '#f0c14b'; g.lineWidth = 10; g.stroke();
     g.direction = 'ltr'; g.textAlign = 'left';
     g.font = '700 170px Heebo'; const a = g.measureText(String(n)).width;
     g.font = '700 70px Heebo'; const b = g.measureText('/' + total).width;
