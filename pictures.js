@@ -22,7 +22,7 @@ window.CARD_OF = {
   n15: 'hamster', n16: 'hamster_white', n17: 'hamster', n18: 'shark', n19: 'sperm_whale',
   n20: 'humpback', n23: 'bee', n24: 'termites', n25: 'frog', n27: 'hedgehog', n28: 'rhino',
   n29: 'okapi', n30: 'leopard', n32: 'wildebeest', n33: 'asian_elephant', n34: 'camel', n35: 'hippo',
-  n36: 'cow', n37: 'giraffe', n38: 'gazelle', n39: 'ant', n40: 'ibex', n41: 'elephant', n42: 'panda', n43: 'penguin',
+  n36: 'cow', n37: 'giraffe', n38: 'gazelle', n39: 'ant', n40: 'ibex', n42: 'panda', n43: 'penguin',
   n101: 'squirrel', n102: 'beaver', n103: 'red_fox', n104: 'brown_bear', n105: 'red_deer', n106: 'zebra', n107: 'bison', n108: 'woodpecker', n109: 'peacock', n110: 'pelican', n111: 'common_crane', n112: 'marine_iguana', n113: 'komodo_dragon', n114: 'starfish', n115: 'hermit_crab', n116: 'manta_ray', n117: 'ladybug', n118: 'praying_mantis', n119: 'garden_snail', n120: 'orb_weaver', n121: 'wolf_spider', n122: 'peacock_spider', n123: 'diving_bell_spider'
 };
 
@@ -49,7 +49,6 @@ window.CARD_NAME = {
 window.PICTURE_OPTIONS = {
   q02: ['shark', 'blue_whale', 'giraffe', 'elephant'],
   n04: ['owl', 'giraffe', 'ostrich', 'elephant'],
-  n41: ['lion', 'rhino', 'camel', 'elephant'],
   q34: ['rabbit', 'owl', 'dolphin', 'axolotl'],
   n19: ['elephant', 'sperm_whale', 'giraffe', 'gorilla'],
   n30: ['cheetah', 'cat', 'leopard', 'lion'],
@@ -74,3 +73,8 @@ window.PHOTO_NOTES = {
 window.AI_PICS = ['ant', 'asian_elephant', 'axolotl', 'baboon', 'bat', 'bee', 'blue_whale', 'buffalo', 'camel', 'cat', 'chameleon', 'cheetah', 'corn_snake', 'cow', 'crocodile', 'crow', 'dolphin', 'elephant', 'falcon', 'flamingo', 'frigatebird', 'frog', 'gazelle', 'giraffe', 'gorilla', 'hamster', 'hamster_white', 'hedgehog', 'hippo', 'hoopoe', 'horse', 'humpback', 'ibex', 'kangaroo', 'koala', 'leopard', 'lion', 'okapi', 'oryx', 'ostrich', 'owl', 'panda', 'penguin', 'platypus', 'rabbit', 'rhino', 'salmon', 'sea_otter', 'sea_turtle', 'shark', 'sloth', 'snake', 'sperm_whale', 'termites', 'tortoise', 'whale_shark', 'wildebeest', 'squirrel', 'beaver', 'red_fox', 'brown_bear', 'red_deer', 'zebra', 'bison', 'woodpecker', 'peacock', 'pelican', 'common_crane', 'marine_iguana', 'komodo_dragon', 'starfish', 'hermit_crab', 'manta_ray', 'ladybug', 'praying_mantis', 'garden_snail', 'orb_weaver', 'wolf_spider', 'peacock_spider', 'diving_bell_spider'];
 // v9: the only ids that have a real photo in assets/photos/. The game looks only for these, so it makes no requests that end in "not found".
 window.REAL_PHOTOS = ['q05', 'n09', 'n25'];
+
+// winter cards (12/2026): pictures, names and AI images of the winter questions
+Object.assign(window.CARD_OF, {w01: 'penguin', w02: 'arctic_fox', w03: 'polar_bear', w04: 'frog', w05: 'snowshoe_hare', w06: 'japanese_macaque', w07: 'reindeer', w08: 'reindeer', w09: 'musk_ox', w10: 'snow_leopard', w11: 'bee', w12: 'hedgehog', w13: 'rock_hyrax', w14: 'fire_salamander', w16: 'starling', w17: 'robin', w18: 'garden_snail', w20: 'snowy_owl', w21: 'beaver', w22: 'vole', w23: 'walrus', w24: 'snowflake', w25: 'dormouse'});
+Object.assign(window.CARD_NAME, {"arctic_fox":"שועל השלג","polar_bear":"דוב הקוטב","snowshoe_hare":"ארנבת השלג","japanese_macaque":"מקוק יפני","reindeer":"אייל הצפון","musk_ox":"כבש המושק","snow_leopard":"נמר השלג","rock_hyrax":"שפן סלע","fire_salamander":"סלמנדרה מצויה","starling":"זרזיר","robin":"אדום החזה","snowy_owl":"אוח השלג","vole":"נברן","walrus":"ניבתן","snowflake":"פתית שלג","dormouse":"נמנמן"});
+window.AI_PICS.push(...["arctic_fox","polar_bear","snowshoe_hare","japanese_macaque","reindeer","musk_ox","snow_leopard","rock_hyrax","fire_salamander","starling","robin","snowy_owl","vole","walrus","snowflake","dormouse"]);

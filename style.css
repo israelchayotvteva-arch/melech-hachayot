@@ -2,7 +2,7 @@
 @font-face{font-family:Heebo;font-weight:700;src:url(assets/Heebo-Bold.ttf) format('truetype');font-display:swap}
 @font-face{font-family:FrankRuhl;font-weight:700;src:url(assets/FrankRuhlLibre-Bold.ttf) format('truetype');font-display:swap}
 :root{
-  --night:#0b241e; --deep:#10392d; --line:#4a8672;
+  --night:#081a30; --deep:#12304f; --line:#4f7ea8;
   --gold:#ffd76a; --amber:#e9ad2f; --parch:#fff6e0; --ink:#1b1206;
   --right:#8fd694; --wrong:#f0a08a;
   color-scheme:dark;
@@ -38,9 +38,8 @@ bdi{white-space:nowrap}
 /* landing */
 .hero{text-align:center;padding-top:14px}
 .hero .plate{width:min(200px,56%);margin-bottom:14px;border-radius:20px;padding:8px 10px}
-.arch{border:3px solid var(--gold);border-radius:50% 50% 20px 20px / 96px 96px 20px 20px;background:radial-gradient(circle at 50% 30%,#1d5848,#0f332a 70%);padding:18px 8px 20px}
-.menorah{display:block;width:122px;height:78px;margin:0 auto 2px}
-.menorah .flame{animation:lit .5s ease-out backwards}
+.arch{border:3px solid var(--gold);border-radius:50% 50% 20px 20px / 96px 96px 20px 20px;background:radial-gradient(circle at 50% 30%,#215381,#102c4b 70%);padding:18px 8px 20px}
+.emblem{display:block;width:78px;height:78px;margin:0 auto 2px}
 .hero h1{font-size:clamp(54px,16.5vw,84px);line-height:1.04;color:var(--gold)}
 .hero h2{font-size:clamp(25px,7.6vw,32px);line-height:1.2;margin-top:4px}
 .hook{font-family:FrankRuhl,'Times New Roman',serif;font-weight:700;font-size:27px;line-height:1.25;margin:18px 0 6px;text-wrap:balance}
@@ -70,7 +69,7 @@ bdi{white-space:nowrap}
 .tick{display:flex;gap:10px;align-items:flex-start;text-align:right;margin:14px 0 0;font-size:17px;cursor:pointer}
 .fld{margin:10px 0 0;text-align:right}
 .fld label{display:block;font-size:16px;font-weight:700;margin-bottom:4px}
-.fld input{width:100%;min-height:48px;border:2px solid #10392d;border-radius:10px;background:#fff;color:var(--ink);padding:8px 10px;font-size:18px;color-scheme:light;text-align:start}
+.fld input{width:100%;min-height:48px;border:2px solid #12304f;border-radius:10px;background:#fff;color:var(--ink);padding:8px 10px;font-size:18px;color-scheme:light;text-align:start}
 .hp{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%);pointer-events:none}
 .go:disabled{opacity:.6;cursor:default}
 .regmsg{min-height:1.4em;margin:10px 0 0;font-size:17px;font-weight:700;text-wrap:balance}
@@ -80,7 +79,7 @@ bdi{white-space:nowrap}
 .card .go.dlbig{min-height:64px;font-size:26px;margin-top:6px}
 .card .plain.dlsmall{min-height:44px;font-size:16px;font-weight:700;color:var(--ink);border-color:var(--ink);margin-top:6px}
 .dlopen{display:inline-block;margin-top:8px;font-size:17px;font-weight:700}
-.tick input{flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:#10392d;color-scheme:light}
+.tick input{flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:#12304f;color-scheme:light}
 .about ul{list-style:none;margin:0 0 18px;padding:0}
 .about li{padding:3px 0;text-wrap:balance}
 .about .tel{font-size:26px;font-weight:700;margin:10px 0 0}
@@ -301,3 +300,11 @@ body.still .fxlayer{display:none}
 
 .endcard .msg,.challengeblock .msg:empty{min-height:0}
 .challengeblock .msg:empty{margin:0}
+
+/* winter: gentle snow, behind the text and never in the way of a touch */
+.snow{position:fixed;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;z-index:40}
+.snow i{position:absolute;top:-12px;border-radius:50%;background:#eaf6ff;animation-name:snowfall;animation-timing-function:linear;animation-iteration-count:infinite}
+@keyframes snowfall{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(18px,52vh,0)}100%{transform:translate3d(-8px,104vh,0)}}
+body.still .snow{display:none}
+@media (prefers-reduced-motion:reduce){.snow{display:none}}
+.hero .coloringjump{margin-top:12px}
