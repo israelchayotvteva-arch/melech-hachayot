@@ -399,8 +399,8 @@ function challengeUrl(id, n){
   return base + '?c=' + encodeURIComponent(id) + '&s=' + encodeURIComponent(String(n));
 }
 // How hard each question is: 1 easy, 3 hard, everything else 2. This is the reviewers' opinion (review 6, 6/12), not a measurement.
-const EASY = 'q01 q02 q09 q10 q11 q14 q19 q21 q22 n08 n09 n17 n24 n36 n38 n39 n101 n105 n113 n115 n117 n121 w01 w02 w13 w16 w17 w23'.split(' ');
-const HARD = 'q05 q23 q25 q28 q31 n06 n16 n19 n29 n33 n34 n37 n42 n103 n108 n109 n112 n116 n123 w03 w07 w08 w15 w19 w25'.split(' ');
+const EASY = 'q01 q02 q09 q10 q11 q14 q19 q21 q22 n08 n09 n17 n24 n36 n38 n39 n101 n105 n113 n115 n117 n121 w01 w02 w13 w16 w17 w23 w29 w34 w37 w38'.split(' ');
+const HARD = 'q05 q23 q25 q28 q31 n06 n16 n19 n29 n33 n34 n37 n42 n103 n108 n109 n112 n116 n123 w03 w07 w08 w15 w19 w25 w28 w30 w35 w36'.split(' ');
 const levelOf = q => EASY.includes(q.id) ? 1 : HARD.includes(q.id) ? 3 : 2;
 // How many easy, middle and hard questions each gate gets. The first gate is easy, the last one is the hardest.
 function levelPlan(g, G){
